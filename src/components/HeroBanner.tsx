@@ -193,7 +193,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     <img
                       src={dealProduct.image}
                       alt={dealProduct.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      className="product-image p-3"
                       referrerPolicy="no-referrer"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />

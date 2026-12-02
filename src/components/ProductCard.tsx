@@ -62,7 +62,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const isTorwarthose = product.category === 'torwarthose';
   const isHandschoe = product.category === 'handschoe';
-  const isContainFit = isHandschoe || isTorwarthose || product.category === 'kurzehose' || product.category === 'socks' || product.category === 'trainingsanzug' || product.category === 'hoodies' || product.category === 'pullovers';
 
   const handleAdd = () => {
     onAddToCart(product, selectedSize || product.sizes[0] || 'M', 1, {
@@ -79,13 +78,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       {/* Image Container with Badges & Wishlist */}
       <div 
-        className="relative aspect-[4/3] w-full bg-slate-50 overflow-hidden cursor-pointer flex items-center justify-center p-2" 
+        className="relative aspect-[4/3] w-full bg-white overflow-hidden cursor-pointer flex items-center justify-center p-2" 
         onClick={() => onQuickView(product)}
       >
           <img
             src={product.image}
             alt={displayName}
-            className={`w-full h-full ${isContainFit ? 'object-contain p-2.5 bg-white' : 'object-cover object-center'} group-hover:scale-105 transition-transform duration-500`}
+            className="product-image p-2.5 bg-white"
             referrerPolicy="no-referrer"
             loading="lazy"
             onError={(e) => {

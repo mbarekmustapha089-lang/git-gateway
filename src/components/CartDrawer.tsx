@@ -149,7 +149,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <img
                         src={item.product.image}
                         alt={item.product.name}
-                        className="w-full h-full object-cover"
+                        className="product-image p-0.5"
                         referrerPolicy="no-referrer"
                       />
                     ) : (
