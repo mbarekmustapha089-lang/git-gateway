@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { RecolorableImage } from './RecolorableImage';
 import { X, Star, ShoppingBag, Truck, ShieldCheck, Check, RotateCcw, ChevronRight } from 'lucide-react';
 import { Product, Language } from '../types';
 import { translations } from '../data/translations';
@@ -33,6 +34,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const displayFeatures = lang === 'de' ? product.germanFeatures : product.features;
 
   const activeColor = hoveredColor || selectedColor;
+  // Only recolour the product image once the customer interacts with the colour swatches.
+  const [colorTouched, setColorTouched] = useState(false);
+  const fabricColorHex = hoveredColor?.hex ?? (colorTouched ? selectedColor?.hex ?? null : null);
 
   const getColorDisplayName = (color: { name: string; hex: string } | null) => {
     if (!color) return '';
@@ -80,7 +84,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Left: Gallery & Color Changer */}
           <div className="p-6 bg-slate-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200">
             <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-inner border border-slate-200 relative mb-4 flex items-center justify-center p-3">
-                <img
+                <RecolorableImage
+                  colorHex={fabricColorHex}
                   src={selectedImage}
                   alt={displayName}
                   className="product-image p-4 bg-white"
@@ -138,6 +143,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         type="button"
                         onClick={() => {
                           setSelectedColor(c);
+                          setColorTouched(true);
                           setHoveredColor(null);
                         }}
                         onMouseEnter={() => setHoveredColor(c)}

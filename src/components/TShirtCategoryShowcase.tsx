@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RecolorableImage } from './RecolorableImage';
 import { 
   Check, 
   ShoppingBag, 
@@ -181,6 +182,9 @@ export const TShirtCategoryShowcase: React.FC<TShirtCategoryShowcaseProps> = ({
 
   // Active color on display (hover or selected)
   const activeColor = hoveredColor || selectedColor;
+  // Only recolour the product image once the customer interacts with the colour swatches.
+  const [colorTouched, setColorTouched] = useState(false);
+  const fabricColorHex = hoveredColor?.hex ?? (colorTouched ? selectedColor?.hex ?? null : null);
 
   const currentBrandProfile = BRAND_PROFILES[activeBrand] || BRAND_PROFILES.Erima;
 
@@ -363,7 +367,8 @@ export const TShirtCategoryShowcase: React.FC<TShirtCategoryShowcaseProps> = ({
 
           {/* Interactive Sportshirt Display: Shirt that changes color and brand dynamically */}
           <div className="relative aspect-[4/3] sm:aspect-[16/11] max-w-lg mx-auto w-full flex items-center justify-center p-4 bg-radial from-slate-100/70 to-transparent rounded-2xl">
-            <img
+            <RecolorableImage
+              colorHex={fabricColorHex}
               src={currentProduct.image}
               alt={currentProduct.name}
               className="product-image"
@@ -405,6 +410,7 @@ export const TShirtCategoryShowcase: React.FC<TShirtCategoryShowcaseProps> = ({
                     type="button"
                     onClick={() => {
                       setSelectedColor(c);
+                      setColorTouched(true);
                       setHoveredColor(null);
                     }}
                     onMouseEnter={() => setHoveredColor(c)}

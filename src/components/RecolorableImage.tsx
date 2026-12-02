@@ -1,0 +1,36 @@
+import React, { useEffect, useState } from 'react';
+import { recolorFabric } from '../utils/fabricRecolor';
+
+type ImgProps = React.ImgHTMLAttributes<HTMLImageElement>;
+
+interface RecolorableImageProps extends Omit<ImgProps, 'src'> {
+  src: string;
+  /** Colour to apply to the fabric only. `null` shows the original image. */
+  colorHex?: string | null;
+}
+
+/**
+ * Product image that recolours only the fabric of the product when a colour is chosen.
+ * Logos, text, stripes, graphics and the background stay untouched. Whenever the fabric
+ * cannot be identified reliably, the original image is shown.
+ */
+export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHex, ...imgProps }) => {
+  const [recolored, setRecolored] = useState<{ key: string; url: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!colorHex || !src) return;
+    let cancelled = false;
+    recolorFabric(src, colorHex).then((url) => {
+      if (!cancelled) setRecolored({ key: `${src}|${colorHex}`, url });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src, colorHex]);
+
+  // While a new colour is being computed, keep the previous recolouring of the same image to avoid flicker.
+  const displaySrc =
+    colorHex && recolored && recolored.url && recolored.key.startsWith(`${src}|`) ? recolored.url : src;
+
+  return <img {...imgProps} src={displaySrc} />;
+};
