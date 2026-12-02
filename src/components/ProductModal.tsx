@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { X, Star, ShoppingBag, Truck, ShieldCheck, Check, RotateCcw, ChevronRight } from 'lucide-react';
 import { Product, Language } from '../types';
 import { translations } from '../data/translations';
-import { SportshirtCanvas } from './SportshirtCanvas';
 
 interface ProductModalProps {
   product: Product | null;
@@ -51,7 +50,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     return color.name;
   };
 
-  const isShirtCategory = product.category === 'shirts';
   const isTorwarthose = product.category === 'torwarthose';
   const isHandschoe = product.category === 'handschoe';
   const isContainFit = isHandschoe || isTorwarthose || product.category === 'kurzehose' || product.category === 'socks' || product.category === 'trainingsanzug' || product.category === 'hoodies' || product.category === 'pullovers';
@@ -83,15 +81,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {/* Left: Gallery & Color Changer */}
           <div className="p-6 bg-slate-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200">
             <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-inner border border-slate-200 relative mb-4 flex items-center justify-center p-3">
-              {isShirtCategory && activeColor ? (
-                <div className="w-full h-full flex items-center justify-center">
-                  <SportshirtCanvas
-                    color={activeColor.hex}
-                    brandText={product.brand || 'ERIMA'}
-                    className="w-full h-full"
-                  />
-                </div>
-              ) : (
                 <img
                   src={selectedImage}
                   alt={displayName}
@@ -126,7 +115,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     }
                   }}
                 />
-              )}
               {product.badge && (
                 <span className="absolute top-3 left-3 px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold uppercase tracking-wider shadow">
                   {product.badge}

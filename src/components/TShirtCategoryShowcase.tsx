@@ -17,7 +17,6 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { Product, Language, BrandName } from '../types';
-import { SportshirtCanvas } from './SportshirtCanvas';
 import { TOP_BRANDS } from '../data/products';
 import { WhatsAppButton } from './WhatsAppButton';
 import { BrandInsignia } from './BrandInsignia';
@@ -364,11 +363,11 @@ export const TShirtCategoryShowcase: React.FC<TShirtCategoryShowcaseProps> = ({
 
           {/* Interactive Sportshirt Display: Shirt that changes color and brand dynamically */}
           <div className="relative aspect-[4/3] sm:aspect-[16/11] max-w-lg mx-auto w-full flex items-center justify-center p-4 bg-radial from-slate-100/70 to-transparent rounded-2xl">
-            <SportshirtCanvas
-              color={activeColor.hex}
-              brandText={activeBrand.toUpperCase()}
-              showCrest={addCrestFlock}
-              className="w-full h-full"
+            <img
+              src={currentProduct.image}
+              alt={currentProduct.name}
+              className="w-full h-full object-contain"
+              referrerPolicy="no-referrer"
             />
 
             {/* Quick Live Preview Tag */}
