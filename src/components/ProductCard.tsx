@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { RecolorableImage } from './RecolorableImage';
 import { Star, ShoppingBag, Eye, Heart, Zap, Check } from 'lucide-react';
 import { Product, Language } from '../types';
 import { translations } from '../data/translations';
@@ -27,6 +28,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const t = translations[lang].productCard;
 
   const activeColor = hoveredColor || selectedColor;
+  // Only recolour the product image once the customer interacts with the colour swatches.
+  const [colorTouched, setColorTouched] = useState(false);
+  const fabricColorHex = hoveredColor?.hex ?? (colorTouched ? selectedColor?.hex ?? null : null);
 
   const getColorDisplayName = (color: { name: string; hex: string } | null) => {
     if (!color) return '';
@@ -81,7 +85,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         className="relative aspect-[4/3] w-full bg-white overflow-hidden cursor-pointer flex items-center justify-center p-2" 
         onClick={() => onQuickView(product)}
       >
-          <img
+          <RecolorableImage
+            colorHex={fabricColorHex}
             src={product.image}
             alt={displayName}
             className="product-image p-2.5 bg-white"
@@ -186,6 +191,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedColor(col);
+                    setColorTouched(true);
                     setHoveredColor(null);
                   }}
                   onMouseEnter={() => setHoveredColor(col)}
