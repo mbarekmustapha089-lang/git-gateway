@@ -52,7 +52,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
   const isTorwarthose = product.category === 'torwarthose';
   const isHandschoe = product.category === 'handschoe';
-  const isContainFit = isHandschoe || isTorwarthose || product.category === 'kurzehose' || product.category === 'socks' || product.category === 'trainingsanzug' || product.category === 'hoodies' || product.category === 'pullovers';
 
   const handleAdd = () => {
     onAddToCart(product, selectedSize, quantity, {
@@ -84,7 +83,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 <img
                   src={selectedImage}
                   alt={displayName}
-                  className={`w-full h-full ${isContainFit ? 'object-contain p-4 bg-white' : 'object-cover object-center'}`}
+                  className="product-image p-4 bg-white"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const target = e.currentTarget;
@@ -180,7 +179,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     selectedImage === img ? 'border-emerald-600 ring-2 ring-emerald-600/30' : 'border-slate-200 opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="Thumbnail" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                  <img src={img} alt="Thumbnail" className="product-image bg-white p-0.5" referrerPolicy="no-referrer" />
                 </button>
               ))}
             </div>

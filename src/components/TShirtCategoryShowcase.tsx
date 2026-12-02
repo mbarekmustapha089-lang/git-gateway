@@ -366,7 +366,7 @@ export const TShirtCategoryShowcase: React.FC<TShirtCategoryShowcaseProps> = ({
             <img
               src={currentProduct.image}
               alt={currentProduct.name}
-              className="w-full h-full object-contain"
+              className="product-image"
               referrerPolicy="no-referrer"
             />
 

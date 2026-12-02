@@ -78,7 +78,7 @@ export const WishlistModal: React.FC<WishlistModalProps> = ({
                       <img
                         src={item.image}
                         alt={displayName}
-                        className="w-16 h-16 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"
+                        className="product-image !w-16 !h-16 p-0.5 rounded-xl bg-white border border-slate-200 shrink-0"
                         referrerPolicy="no-referrer"
                       />
                       <div>
