@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, 
   CheckCircle2, 
@@ -16,6 +16,7 @@ import { CartItem, Language } from '../types';
 import confetti from 'canvas-confetti';
 import { getPaymentConfig, MerchantPaymentConfig } from '../data/paymentConfig';
 import { PaymentSettingsModal } from './PaymentSettingsModal';
+import { getStripe, PAYMENT_FAILED_MESSAGE, ALLOWED_CARD_BRANDS } from '../utils/stripePayment';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -54,20 +55,90 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     zip: '',
     city: '',
     phone: '',
-    cardNumber: '',
-    cardExpiry: '',
-    cardCvc: '',
     cardHolder: '',
     notes: ''
   });
+
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [cardBrand, setCardBrand] = useState<string>('unknown');
+  const stripeRef = useRef<any>(null);
+  const cardNumberRef = useRef<any>(null);
+  const cardState = useRef({ number: false, expiry: false, cvc: false, invalid: false });
+  const cardNumberMount = useRef<HTMLDivElement>(null);
+  const cardExpiryMount = useRef<HTMLDivElement>(null);
+  const cardCvcMount = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen) {
       setPaymentConfig(getPaymentConfig());
       setStep('form');
       setIsProcessing(false);
+      setPaymentError(null);
     }
   }, [isOpen]);
+
+  // Mount Stripe's secure card fields into the existing card input slots.
+  useEffect(() => {
+    if (!isOpen || step !== 'form') return;
+    let cancelled = false;
+    const mounted: any[] = [];
+    cardState.current = { number: false, expiry: false, cvc: false, invalid: false };
+    setCardBrand('unknown');
+
+    getStripe().then((stripe) => {
+      if (cancelled || !stripe || !cardNumberMount.current || !cardExpiryMount.current || !cardCvcMount.current) return;
+      stripeRef.current = stripe;
+      const elements = stripe.elements({ locale: 'de' });
+      const base = {
+        fontSize: '12px',
+        lineHeight: '16px',
+        color: '#0f172a',
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+        '::placeholder': { color: '#94a3b8' }
+      };
+      const classes = { focus: 'ring-1 ring-emerald-500' };
+      const number = elements.create('cardNumber', {
+        style: { base: { ...base, letterSpacing: '0.05em' }, invalid: { color: '#e11d48' } },
+        placeholder: '4532 •••• •••• 8910',
+        showIcon: false,
+        classes
+      });
+      const expiry = elements.create('cardExpiry', {
+        style: { base: { ...base, textAlign: 'center' }, invalid: { color: '#e11d48' } },
+        placeholder: 'MM / YY',
+        classes
+      });
+      const cvc = elements.create('cardCvc', {
+        style: { base: { ...base, textAlign: 'center' }, invalid: { color: '#e11d48' } },
+        placeholder: 'CVC',
+        classes
+      });
+      number.on('change', (ev: any) => {
+        cardState.current.number = ev.complete && !ev.error;
+        setCardBrand(ev.brand || 'unknown');
+        setPaymentError(null);
+      });
+      expiry.on('change', (ev: any) => {
+        cardState.current.expiry = ev.complete && !ev.error;
+        setPaymentError(null);
+      });
+      cvc.on('change', (ev: any) => {
+        cardState.current.cvc = ev.complete && !ev.error;
+        setPaymentError(null);
+      });
+      number.mount(cardNumberMount.current);
+      expiry.mount(cardExpiryMount.current);
+      cvc.mount(cardCvcMount.current);
+      cardNumberRef.current = number;
+      mounted.push(number, expiry, cvc);
+    });
+
+    return () => {
+      cancelled = true;
+      mounted.forEach((el) => el.destroy());
+      cardNumberRef.current = null;
+    };
+  }, [isOpen, step]);
 
   if (!isOpen) return null;
 
@@ -77,32 +148,80 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const calculatedTotal = subtotal + shipping;
   const total = typeof propTotal === 'number' && propTotal > 0 ? propTotal : calculatedTotal;
 
-  const MIN_ORDER_VALUE = paymentConfig.minOrderValue || 89.00;
-  const hasMetMinOrder = subtotal >= MIN_ORDER_VALUE;
-  const missingAmount = Math.max(0, MIN_ORDER_VALUE - subtotal);
+  // Card brand label (only Visa and Mastercard are accepted)
+  const brandLabel = cardBrand === 'visa' ? 'Visa' : cardBrand === 'mastercard' ? 'Mastercard' : 'Kreditkarte';
 
-  // Card brand detector
-  const getCardBrand = (num: string) => {
-    const clean = num.replace(/\s+/g, '');
-    if (/^4/.test(clean)) return 'Visa';
-    if (/^(5[1-5]|2[2-7])/.test(clean)) return 'Mastercard';
-    if (/^3[47]/.test(clean)) return 'American Express';
-    if (/^(6011|65)/.test(clean)) return 'Discover';
-    return 'Kreditkarte';
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!hasMetMinOrder) return;
+    if (isProcessing) return;
+    setPaymentError(null);
+
+    const fail = () => {
+      setIsProcessing(false);
+      setPaymentError(PAYMENT_FAILED_MESSAGE);
+    };
+
+    const stripe = stripeRef.current;
+    const cardNumber = cardNumberRef.current;
+    const { number, expiry, cvc } = cardState.current;
+    // Client-side checks: complete & valid number, valid non-expired date, valid CVC, Visa/Mastercard only.
+    if (!stripe || !cardNumber || !number || !expiry || !cvc || !ALLOWED_CARD_BRANDS.includes(cardBrand) || !form.cardHolder.trim()) {
+      fail();
+      return;
+    }
 
     setIsProcessing(true);
-
     const generatedOrder = `SW-DE-${Math.floor(100000 + Math.random() * 900000)}`;
-    const genTxnId = `TXN-CC-DE-${Math.floor(100000 + Math.random() * 900000)}`;
 
-    setTimeout(() => {
-      setOrderNumber(generatedOrder);
-      setTransactionId(genTxnId);
+    try {
+      const { paymentMethod, error } = await stripe.createPaymentMethod({
+        type: 'card',
+        card: cardNumber,
+        billing_details: {
+          name: form.cardHolder.trim(),
+          email: form.email || undefined,
+          phone: form.phone || undefined,
+          address: { line1: form.street, postal_code: form.zip, city: form.city, country: 'DE' }
+        }
+      });
+      if (error || !paymentMethod || !ALLOWED_CARD_BRANDS.includes(paymentMethod.card?.brand)) {
+        fail();
+        return;
+      }
+
+      const post = (path: string, body: unknown) =>
+        fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }).then((r) => r.json().catch(() => ({})));
+
+      let result = await post('/api/payments/charge', {
+        paymentMethodId: paymentMethod.id,
+        orderNumber: generatedOrder,
+        amountCents: Math.round(total * 100),
+        items: checkoutItems.map((i) => ({ totalPrice: i.totalPrice || 0 })),
+        customer: { email: form.email, name: `${form.firstName} ${form.lastName}`.trim() }
+      });
+
+      // 3D Secure: let the bank authenticate the cardholder, then re-verify with Stripe.
+      if (result?.status === 'requires_action' && result.clientSecret) {
+        const action = await stripe.handleNextAction({ clientSecret: result.clientSecret });
+        if (action.error) {
+          fail();
+          return;
+        }
+        result = await post('/api/payments/verify', { paymentIntentId: result.paymentIntentId });
+      }
+
+      // Only a provider-confirmed, server-verified payment counts as paid.
+      if (result?.ok !== true || result.status !== 'succeeded' || !result.transactionId) {
+        fail();
+        return;
+      }
+
+      setOrderNumber(result.orderNumber || generatedOrder);
+      setTransactionId(result.transactionId);
       setIsProcessing(false);
       setStep('success');
 
@@ -114,7 +233,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
       if (onClearCart) onClearCart();
       if (onSuccess) onSuccess();
-    }, 1200);
+    } catch (err) {
+      console.error('Payment failed', err);
+      fail();
+    }
   };
 
   return (
@@ -178,31 +300,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <span className="hidden sm:inline">Gateway</span>
                 </button>
               </div>
-
-              {!hasMetMinOrder && (
-                <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                  <div className="text-xs">
-                    <strong className="block font-bold mb-0.5">
-                      {lang === 'de' ? 'Mindestbestellwert von 89,00 € noch nicht erreicht' : 'Minimum order value of €89.00 not reached'}
-                    </strong>
-                    <span>
-                      {lang === 'de'
-                        ? `Der Mindestbestellwert für den Kassenbereich beträgt 89,00 €. Ihr aktueller Warenkorb liegt bei ${subtotal.toFixed(2)} € (Es fehlen noch ${missingAmount.toFixed(2)} €).`
-                        : `The minimum order amount is €89.00. Your cart subtotal is €${subtotal.toFixed(2)} (Missing €${missingAmount.toFixed(2)}).`}
-                    </span>
-                    <div className="mt-2">
-                      <button
-                        type="button"
-                        onClick={onClose}
-                        className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition cursor-pointer"
-                      >
-                        {lang === 'de' ? 'Zurück zum Warenkorb / Weiter shoppen' : 'Back to Cart / Continue Shopping'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Optional Club Name */}
@@ -346,7 +443,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         </div>
                         <div>
                           <span className="text-sm font-black block">Kreditkarte (SSL 256-Bit)</span>
-                          <span className="text-[11px] text-slate-600">Visa • Mastercard • American Express • Maestro</span>
+                          <span className="text-[11px] text-slate-600">Visa • Mastercard</span>
                         </div>
                       </div>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 border border-emerald-300">
@@ -376,19 +473,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             Kartennummer *
                           </label>
                           <span className="text-[10px] text-emerald-700 font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">
-                            {getCardBrand(form.cardNumber)}
+                            {brandLabel}
                           </span>
                         </div>
-                        <input
-                          type="text"
-                          required
-                          value={form.cardNumber}
-                          onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, '').substring(0, 16);
-                            const formatted = val.match(/.{1,4}/g)?.join(' ') || val;
-                            setForm({ ...form, cardNumber: formatted });
-                          }}
-                          placeholder="4532 •••• •••• 8910"
+                        <div
+                          ref={cardNumberMount}
+                          style={{ minHeight: 34 }}
                           className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 font-mono tracking-wider focus:ring-1 focus:ring-emerald-500"
                         />
                       </div>
@@ -398,18 +488,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
                             Gültig bis (MM/YY) *
                           </label>
-                          <input
-                            type="text"
-                            required
-                            value={form.cardExpiry}
-                            onChange={(e) => {
-                              let val = e.target.value.replace(/\D/g, '').substring(0, 4);
-                              if (val.length >= 3) {
-                                val = `${val.substring(0, 2)}/${val.substring(2)}`;
-                              }
-                              setForm({ ...form, cardExpiry: val });
-                            }}
-                            placeholder="MM / YY"
+                          <div
+                            ref={cardExpiryMount}
+                            style={{ minHeight: 34 }}
                             className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 font-mono text-center focus:ring-1 focus:ring-emerald-500"
                           />
                         </div>
@@ -417,13 +498,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
                             Sicherheitscode (CVC) *
                           </label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            required
-                            value={form.cardCvc}
-                            onChange={(e) => setForm({ ...form, cardCvc: e.target.value.replace(/\D/g, '') })}
-                            placeholder="CVC"
+                          <div
+                            ref={cardCvcMount}
+                            style={{ minHeight: 34 }}
                             className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 font-mono text-center focus:ring-1 focus:ring-emerald-500"
                           />
                         </div>
@@ -437,6 +514,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                 </div>
 
+                {paymentError && (
+                  <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{paymentError}</span>
+                  </div>
+                )}
+
                 {/* Total & Submit */}
                 <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div>
@@ -446,25 +530,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                   <button
                     type="submit"
-                    disabled={!hasMetMinOrder || isProcessing}
+                    disabled={isProcessing}
                     className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-black text-sm shadow-xl transition flex items-center justify-center gap-2 ${
-                      hasMetMinOrder && !isProcessing
+                      !isProcessing
                         ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
                         : 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed select-none shadow-none'
                     }`}
                   >
                     {isProcessing ? (
                       <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    ) : hasMetMinOrder ? (
-                      <CheckCircle2 className="w-4 h-4" />
                     ) : (
-                      <Lock className="w-4 h-4 text-slate-400" />
+                      <CheckCircle2 className="w-4 h-4" />
                     )}
                     <span>
                       {isProcessing
                         ? 'Kartenzahlung wird autorisiert...'
-                        : !hasMetMinOrder
-                        ? (lang === 'de' ? `Mindestbestellwert 89,00 € (noch ${missingAmount.toFixed(2)} €)` : `Min. €89.00 required (€${missingAmount.toFixed(2)} left)`)
                         : `Mit Kreditkarte (${total.toFixed(2)} €) bezahlen`}
                     </span>
                   </button>

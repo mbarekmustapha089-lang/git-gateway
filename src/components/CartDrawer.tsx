@@ -42,8 +42,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [discountPercent, setDiscountPercent] = useState<number>(0);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
 
-  const MIN_ORDER_VALUE = 89.00;
-
   const t = translations[lang]?.cart || translations.de.cart;
   const cartItems: CartItem[] = items || cart || [];
 
@@ -54,10 +52,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const discountAmount = (subtotal * discountPercent) / 100;
   const shippingCost = subtotal >= 50 || subtotal === 0 ? 0 : 4.95;
   const finalTotal = Math.max(0, subtotal - discountAmount + shippingCost);
-
-  const hasMetMinOrder = subtotal >= MIN_ORDER_VALUE;
-  const missingAmount = Math.max(0, MIN_ORDER_VALUE - subtotal);
-  const progressPercent = Math.min(100, Math.round((subtotal / MIN_ORDER_VALUE) * 100));
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -257,61 +251,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               )}
 
-              {/* Minimum Order Value (89€) Progress & Notification */}
-              <div className={`p-3 rounded-xl border transition-all ${
-                hasMetMinOrder 
-                  ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' 
-                  : 'bg-amber-50/80 border-amber-200 text-amber-950'
-              }`}>
-                <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                  <div className="flex items-center gap-1.5">
-                    {hasMetMinOrder ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                    )}
-                    <span>
-                      {hasMetMinOrder
-                        ? (lang === 'de' ? 'Mindestbestellwert (89,00 €) erreicht!' : 'Minimum order value (€89.00) reached!')
-                        : (lang === 'de' ? 'Mindestbestellwert für Kasse: 89,00 €' : 'Minimum order value for checkout: €89.00')}
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-extrabold">
-                    {subtotal.toFixed(2)} € / 89,00 €
-                  </span>
-                </div>
-
-                {/* Progress bar */}
-                <div className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-                  <div 
-                    className={`h-full transition-all duration-300 rounded-full ${
-                      hasMetMinOrder ? 'bg-emerald-600' : 'bg-amber-500'
-                    }`}
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-
-                {!hasMetMinOrder && (
-                  <p className="text-[11px] text-amber-800 font-semibold mt-1.5 flex items-center justify-between">
-                    <span>
-                      {lang === 'de'
-                        ? `Es fehlen noch ${missingAmount.toFixed(2)} € bis zur Kasse`
-                        : `Add €${missingAmount.toFixed(2)} more to checkout`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        if (onStartShopping) onStartShopping();
-                      }}
-                      className="underline hover:text-amber-950 text-[10px] font-bold"
-                    >
-                      {lang === 'de' ? '+ Weiter shoppen' : '+ Shop more'}
-                    </button>
-                  </p>
-                )}
-              </div>
-
               {/* Totals Breakdown */}
               <div className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-200">
                 <div className="flex justify-between">
@@ -337,37 +276,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               {/* Checkout Button */}
-              {hasMetMinOrder ? (
-                <button
-                  type="button"
-                  onClick={onOpenCheckout}
-                  className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg hover:shadow-emerald-600/30 transition flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>{t.checkout}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full py-4 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed border border-slate-300 select-none"
-                    title={`Mindestbestellwert von 89,00 € erforderlich (noch ${missingAmount.toFixed(2)} €)`}
-                  >
-                    <Lock className="w-4 h-4 text-slate-400" />
-                    <span>
-                      {lang === 'de' 
-                        ? `Zur Kasse (ab 89,00 € • noch ${missingAmount.toFixed(2)} €)`
-                        : `Checkout (min. €89.00 • €${missingAmount.toFixed(2)} left)`}
-                    </span>
-                  </button>
-                  <p className="text-[11px] text-center text-slate-500">
-                    {lang === 'de' 
-                      ? 'Der Mindestbestellwert für den Kassenbereich beträgt 89,00 €.'
-                      : 'The minimum order value to proceed to checkout is €89.00.'}
-                  </p>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={onOpenCheckout}
+                className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg hover:shadow-emerald-600/30 transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>{t.checkout}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
               <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 text-center">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
