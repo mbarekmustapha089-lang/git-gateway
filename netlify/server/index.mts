@@ -31,8 +31,10 @@ function getKeys(context: Context) {
 
   const isTest = secretKey.startsWith("sk_test_") || publishableKey.startsWith("pk_test_");
   const isLive = secretKey.startsWith("sk_live_") || secretKey.startsWith("rk_live_");
-  // Live production must never accept test cards / test-mode approvals.
-  if (context.deploy?.context === "production" && (isTest || !isLive)) return null;
+  // Test keys are allowed on every deploy context (including production) so the shop
+  // can run Stripe test payments until live keys are configured.
+  if (!isTest && !isLive) return null;
+  void context;
   // Never mix modes (e.g. live secret with test publishable key).
   if (isTest !== publishableKey.startsWith("pk_test_")) return null;
 
