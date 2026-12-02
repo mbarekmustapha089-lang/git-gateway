@@ -95,7 +95,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 <img
                   src={selectedImage}
                   alt={displayName}
-                  className={`w-full h-full ${isContainFit ? 'object-contain p-4 bg-white' : 'object-cover object-center'}`}
+                  className="w-full h-full object-contain p-2.5 bg-white"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const target = e.currentTarget;
@@ -192,7 +192,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     selectedImage === img ? 'border-emerald-600 ring-2 ring-emerald-600/30' : 'border-slate-200 opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="Thumbnail" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                  <img src={img} alt="Thumbnail" className="w-full h-full object-contain bg-white" referrerPolicy="no-referrer" />
                 </button>
               ))}
             </div>
