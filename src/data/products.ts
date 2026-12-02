@@ -22,9 +22,10 @@ export function loadCmsArticles(): Product[] {
 
   try {
     // Vite glob import of Decap CMS markdown & JSON article files
-    const modules = import.meta.glob(['@/content/articles/*.md', '@content/articles/*.json'], {
+    const modules = import.meta.glob(['/content/articles/*.md', {
       eager: true,
       query: '?raw'
+      import: 'default'
     }) as Record<string, string>;
 
     for (const [path, rawContent] of Object.entries(modules)) {
