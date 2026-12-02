@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Star, ShoppingBag, Eye, Heart, Zap, Check } from 'lucide-react';
 import { Product, Language } from '../types';
 import { translations } from '../data/translations';
-import { SportshirtCanvas } from './SportshirtCanvas';
 
 interface ProductCardProps {
   product: Product;
@@ -61,7 +60,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const savings = product.originalPrice ? (product.originalPrice - product.price) : 0;
   const savingsPercent = product.originalPrice ? Math.round((savings / product.originalPrice) * 100) : 0;
 
-  const isShirtCategory = product.category === 'shirts';
   const isTorwarthose = product.category === 'torwarthose';
   const isHandschoe = product.category === 'handschoe';
   const isContainFit = isHandschoe || isTorwarthose || product.category === 'kurzehose' || product.category === 'socks' || product.category === 'trainingsanzug' || product.category === 'hoodies' || product.category === 'pullovers';
@@ -84,15 +82,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         className="relative aspect-[4/3] w-full bg-slate-50 overflow-hidden cursor-pointer flex items-center justify-center p-2" 
         onClick={() => onQuickView(product)}
       >
-        {isShirtCategory && activeColor ? (
-          <div className="w-full h-full flex items-center justify-center p-2 group-hover:scale-105 transition-transform duration-500">
-            <SportshirtCanvas
-              color={activeColor.hex}
-              brandText={product.brand || 'ERIMA'}
-              className="w-full h-full"
-            />
-          </div>
-        ) : (
           <img
             src={product.image}
             alt={displayName}
@@ -128,7 +117,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               }
             }}
           />
-        )}
 
         {/* Top Left Badges */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none z-10">
