@@ -128,7 +128,82 @@ async function verifyPaymentIntent(secretKey: string, paymentIntentId: string) {
   };
 }
 
-function respond(result: Awaited<ReturnType<typeof verifyPaymentIntent>>) {
+
+/** Build a basic PDF payment receipt without an extra runtime dependency. */
+function pdfText(value: unknown) {
+  return String(value ?? "").replace(/€/g, "EUR").replace(/[–—]/g, "-")
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+    .replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/ß/g, "ss")
+    .replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+function createReceiptPdf(lines: string[]) {
+  const commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
+  for (const line of lines.slice(0, 48)) commands.push(\`(\${pdfText(line)}) Tj\`, "T*");
+  commands.push("ET");
+  const stream = commands.join("\n");
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    \`<< /Length \${stream.length} >>\nstream\n\${stream}\nendstream\`
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  objects.forEach((obj, index) => { offsets.push(pdf.length); pdf += \`\${index + 1} 0 obj\n\${obj}\nendobj\n\`; });
+  const xref = pdf.length;
+  pdf += \`xref\n0 \${objects.length + 1}\n0000000000 65535 f \n\`;
+  for (const offset of offsets.slice(1)) pdf += \`\${String(offset).padStart(10, "0")} 00000 n \n\`;
+  pdf += \`trailer\n<< /Size \${objects.length + 1} /Root 1 0 R >>\nstartxref\n\${xref}\n%%EOF\`;
+  return btoa(pdf);
+}
+
+/** Send a payment receipt only after Stripe confirms the PaymentIntent succeeded. */
+async function sendOrderReceipt(secretKey: string, paymentIntentId: string) {
+  const apiKey = process.env.RESEND_API_KEY || "";
+  const from = process.env.EMAIL_FROM || "";
+  if (!apiKey || !from) return false;
+  const pi = await stripe(secretKey, "GET", \`/payment_intents/\${encodeURIComponent(paymentIntentId)}\`);
+  if (pi.status !== "succeeded") return false;
+  const meta = pi.metadata || {};
+  const email = String(meta.customer_email || "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+  if (meta.confirmation_email_sent === "true") return true;
+  const orderNumber = String(meta.order_number || pi.id);
+  const count = Math.min(30, Math.max(0, Number(meta.order_item_count) || 0));
+  const items: Array<{name:string;size:string;color:string;quantity:number;totalPrice:number}> = [];
+  for (let i=0;i<count;i++) {
+    try {
+      const item=JSON.parse(String(meta[\`order_item_\${i}\`] || "{}"));
+      items.push({name:String(item.name||"Artikel").slice(0,100),size:String(item.size||"").slice(0,30),color:String(item.color||"").slice(0,50),quantity:Math.max(1,Math.min(999,Number(item.quantity)||1)),totalPrice:Math.max(0,Number(item.totalPrice)||0)});
+    } catch {}
+  }
+  const total=(Number(pi.amount)||0)/100;
+  const customerName=String(meta.customer_name||"");
+  const lines=[
+    process.env.INVOICE_SELLER_NAME || "TH SPORTWELT",
+    "ZAHLUNGSBELEG UND BESTELLUEBERSICHT",
+    "",
+    \`Bestellnummer: \${orderNumber}\`,
+    \`Datum: \${new Date((pi.created || Date.now()/1000)*1000).toLocaleDateString("de-DE")}\`,
+    \`Kunde: \${customerName}\`,
+    \`E-Mail: \${email}\`,
+    \`Lieferadresse: \${meta.customer_street||""}, \${meta.customer_zip||""} \${meta.customer_city||""}\`,
+    "",
+    "BESTELLTE ARTIKEL"
+  ];
+  items.forEach(item=>lines.push(\`\${item.quantity} x \${item.name}\${item.size?\` | Groesse: \${item.size}\`:""}\${item.color?\` | Farbe: \${item.color}\`:""} | \${item.totalPrice.toFixed(2)} EUR\`));
+  lines.push("",\`Gesamtbetrag bezahlt: \${total.toFixed(2)} EUR\`,"Zahlungsart: Kreditkarte","Zahlungsstatus: Erfolgreich bestaetigt",\`Stripe-Transaktion: \${pi.id}\`,"","Dies ist ein Zahlungsbeleg und keine steuerliche Rechnung.");
+  const pdf=createReceiptPdf(lines);
+  const safeName=customerName.replace(/[&<>"]/g,"");
+  const html=\`<div style="font-family:Arial,sans-serif;color:#172033;max-width:620px;margin:auto"><h2>Vielen Dank fuer deine Bestellung bei TH SPORTWELT!</h2><p>Hallo \${safeName},</p><p>deine Kartenzahlung wurde erfolgreich bestaetigt.</p><p><strong>Bestellnummer:</strong> \${orderNumber}<br><strong>Gesamtbetrag:</strong> \${total.toFixed(2)} EUR</p><p>Im Anhang findest du deinen Zahlungsbeleg mit der Bestelluebersicht als PDF.</p><p>Sportliche Gruesse<br>TH SPORTWELT</p></div>\`;
+  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:\`Bearer \${apiKey}\`,"Content-Type":"application/json","Idempotency-Key":\`th-sportwelt-order-\${orderNumber}\`},body:JSON.stringify({from,to:[email],subject:\`Bestellbestaetigung \${orderNumber} - TH SPORTWELT\`,html,attachments:[{filename:\`Zahlungsbeleg-\${orderNumber}.pdf\`,content:pdf}]})});
+  if(!response.ok){console.error("Order confirmation email failed",response.status,await response.text().catch(()=>""));return false;}
+  await stripe(secretKey,"POST",\`/payment_intents/\${encodeURIComponent(paymentIntentId)}\`,{"metadata[confirmation_email_sent]":"true"});
+  return true;
+}
+
+function respond(result: Awaited<ReturnType<typeof verifyPaymentIntent>>, confirmationEmailSent = false) {
   if (result.state === "succeeded") {
     return json({
       ok: true,
@@ -136,6 +211,7 @@ function respond(result: Awaited<ReturnType<typeof verifyPaymentIntent>>) {
       transactionId: result.transactionId,
       orderNumber: result.orderNumber,
       amount: result.amount,
+      confirmationEmailSent,
     });
   }
   if (result.state === "requires_action") {
@@ -189,6 +265,7 @@ async function handleCharge(req: Request, context: Context) {
     if (expired) return rejected("expired_card");
 
     const customer = body?.customer || {};
+    const orderItems = items.slice(0, 30).map((item) => ({ name: String(item?.name || 'Artikel').slice(0, 100), size: String(item?.size || '').slice(0, 30), color: String(item?.color || '').slice(0, 50), quantity: Math.max(1, Math.min(999, Number(item?.quantity) || 1)), totalPrice: Math.max(0, Number(item?.totalPrice) || 0) }));
     const pi = await stripe(
       keys.secretKey,
       "POST",
@@ -203,15 +280,23 @@ async function handleCharge(req: Request, context: Context) {
         "payment_method_options[card][request_three_d_secure]": "challenge",
         description: `TH Sportwelt Bestellung ${orderNumber}`,
         "metadata[order_number]": orderNumber,
+        "metadata[customer_email]": String(customer.email || "").slice(0, 200),
+        "metadata[customer_name]": String(customer.name || "").slice(0, 200),
+        "metadata[customer_street]": String(customer.street || "").slice(0, 200),
+        "metadata[customer_zip]": String(customer.zip || "").slice(0, 30),
+        "metadata[customer_city]": String(customer.city || "").slice(0, 100),
+        "metadata[order_item_count]": String(orderItems.length),
+        ...Object.fromEntries(orderItems.map((item, index) => [\`metadata[order_item_\${index}]\`, JSON.stringify(item).slice(0, 500)])),
         ...(typeof customer.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)
           ? { receipt_email: customer.email.slice(0, 200) }
-          : {}),
-        ...(typeof customer.name === "string" ? { "metadata[customer_name]": customer.name.slice(0, 200) } : {}),
+          : {})
       },
       `charge-${orderNumber}-${paymentMethodId}`,
     );
 
-    return respond(await verifyPaymentIntent(keys.secretKey, pi.id));
+    const verified = await verifyPaymentIntent(keys.secretKey, pi.id);
+    const emailSent = verified.state === 'succeeded' ? await sendOrderReceipt(keys.secretKey, pi.id).catch((error) => { console.error('Order receipt email error', error); return false; }) : false;
+    return respond(verified, emailSent);
   } catch (e) {
     if (e instanceof PaymentRejected) return rejected(e.message);
     console.error("Payment error", e);
@@ -231,7 +316,8 @@ async function handleVerify(req: Request, context: Context) {
     const result = await verifyPaymentIntent(keys.secretKey, paymentIntentId);
     // After 3D Secure the payment must be final; anything still pending is not paid.
     if (result.state === "requires_action") return rejected("authentication_failed");
-    return respond(result);
+    const emailSent = result.state === 'succeeded' ? await sendOrderReceipt(keys.secretKey, paymentIntentId).catch((error) => { console.error('Order receipt email error', error); return false; }) : false;
+    return respond(result, emailSent);
   } catch (e) {
     if (e instanceof PaymentRejected) return rejected(e.message);
     console.error("Payment verification error", e);
