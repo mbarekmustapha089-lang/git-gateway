@@ -66,8 +66,10 @@ export interface Product {
   rating: number;
   reviewsCount: number;
   image: string;
-  /** Optional grayscale PNG mask: white = recolour, black = preserve. */
+  /** Optional mask: white = recolour, black = preserve. */
   colorMask?: string;
+  /** Optional protection mask: white = preserve original pixels (logos, text, stripes); black = no extra protection. */
+  protectMask?: string;
   galleryImages: string[];
   description: string;
   germanDescription: string;
