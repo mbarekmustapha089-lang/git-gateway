@@ -6,6 +6,7 @@ on:
     paths:
       - "content/articles/**"
       - "scripts/find-product-colour-images.mjs"
+      - ".github/workflows/product-colour-images.yml"
   workflow_dispatch:
 
 permissions:
