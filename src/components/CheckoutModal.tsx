@@ -246,8 +246,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
           // Ask our server for Stripe's final PaymentIntent status and reason.
           const verification = await post('/api/payments/verify', { paymentIntentId });
-          fail(verification?.reason || action.error.code || 'authentication_failed');
-          return;
+          if (verification?.ok === true && verification?.status === 'succeeded') {
+            result = verification;
+          } else {
+            fail(verification?.reason || action.error.code || 'authentication_failed');
+            return;
+          }
         }
 
         if (action.paymentIntent && !['succeeded', 'processing'].includes(action.paymentIntent.status)) {
