@@ -10,3 +10,5 @@ colorImagesJson: '{"rot":"https://www.frija-tt-shop.de/images/product_images/pop
 description: Erima Intro T-Shirt
 ---
 Erima Intro T-Shirt
+
+<!-- Trigger automatic colour-image refresh -->
