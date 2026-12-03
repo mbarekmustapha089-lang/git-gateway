@@ -70,6 +70,8 @@ export interface Product {
   colorMask?: string;
   /** Optional protection mask: white = preserve original pixels (logos, text, stripes); black = no extra protection. */
   protectMask?: string;
+  /** Real product photos keyed by the lowercase colour name. */
+  colorImages?: Record<string, string>;
   galleryImages: string[];
   description: string;
   germanDescription: string;
