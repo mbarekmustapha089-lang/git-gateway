@@ -31,6 +31,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   // Only recolour the product image once the customer interacts with the colour swatches.
   const [colorTouched, setColorTouched] = useState(false);
   const fabricColorHex = hoveredColor?.hex ?? (colorTouched ? selectedColor?.hex ?? null : null);
+  const chosenColorForImage = hoveredColor || (colorTouched ? selectedColor : null);
+  const selectedVariantImage = chosenColorForImage
+    ? product.colorImages?.[chosenColorForImage.name.toLowerCase()]
+    : undefined;
 
   const getColorDisplayName = (color: { name: string; hex: string } | null) => {
     if (!color) return '';
@@ -86,10 +90,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         onClick={() => onQuickView(product)}
       >
           <RecolorableImage
-            colorHex={fabricColorHex}
-            src={product.image}
-            colorMask={product.colorMask}
-            protectMask={product.protectMask}
+            colorHex={selectedVariantImage ? null : fabricColorHex}
+            src={selectedVariantImage || product.image}
+            colorMask={selectedVariantImage ? undefined : product.colorMask}
+            protectMask={selectedVariantImage ? undefined : product.protectMask}
             alt={displayName}
             className="product-image p-2.5 bg-white"
             referrerPolicy="no-referrer"
