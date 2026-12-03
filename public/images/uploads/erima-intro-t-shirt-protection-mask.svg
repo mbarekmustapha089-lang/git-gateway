@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
-  <rect width="800" height="800" fill="#000000"/>
-  <!-- Preserve the original Erima chest mark, including its antialiased edge. -->
-  <path fill="#fff" d="M268 86 L320 86 L320 149 L268 149 Z"/>
-  <!-- Preserve the small original neck branding. -->
-  <path fill="#fff" d="M378 26 L422 26 L422 57 L378 57 Z"/>
+<rect width="800" height="800" fill="#000"/>
+<!-- Preserve the collar and original neck branding. -->
+<path fill="#fff" d="M306 8 C322 2 350 0 400 0 C450 0 478 2 494 8 L484 45 C477 67 448 82 400 82 C352 82 323 67 316 45 Z"/>
+<!-- Preserve the Erima chest logo. -->
+<path fill="#fff" d="M269 116 L319 116 L319 153 L269 153 Z"/>
+<!-- Preserve dark sleeve cuff bands. -->
+<path fill="#fff" d="M77 305 L153 328 L151 345 L90 330 Q76 325 77 305 Z"/>
+<path fill="#fff" d="M647 328 L723 305 Q727 325 710 331 L649 345 Z"/>
+<!-- Preserve the bottom hem stitching. -->
+<path fill="#fff" d="M200 779 L602 779 L602 800 L199 800 Z"/>
 </svg>
