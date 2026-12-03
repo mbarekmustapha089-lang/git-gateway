@@ -38,6 +38,8 @@ export function loadCmsArticles(): Product[] {
       let image = '';
       let colorMask = '';
       let protectMask = '';
+      let colorImages: Record<string, string> | undefined;
+      let productColors: ProductColor[] | undefined;
       let description = '';
       let category = 'shirts';
       let subcategory = 'Artikel';
@@ -57,6 +59,8 @@ export function loadCmsArticles(): Product[] {
           image = json.image || '';
           colorMask = json.colorMask || '';
           protectMask = json.protectMask || '';
+          colorImages = json.colorImages || (json.colorImagesJson ? JSON.parse(json.colorImagesJson) : undefined);
+          productColors = json.colors || (json.colorsJson ? JSON.parse(json.colorsJson) : undefined);
           description = json.description || json.body || '';
           category = json.category || 'shirts';
           subcategory = json.subcategory || 'Artikel';
@@ -91,6 +95,8 @@ export function loadCmsArticles(): Product[] {
               else if (k === 'image') image = v;
               else if (k === 'colorMask') colorMask = v;
               else if (k === 'protectMask') protectMask = v;
+              else if (k === 'colorImagesJson') { try { colorImages = JSON.parse(v); } catch { console.warn('Invalid colorImagesJson in', path); } }
+              else if (k === 'colorsJson') { try { productColors = JSON.parse(v); } catch { console.warn('Invalid colorsJson in', path); } }
               else if (k === 'description') description = v;
               else if (k === 'category') category = v;
               else if (k === 'subcategory') subcategory = v;
@@ -115,6 +121,7 @@ export function loadCmsArticles(): Product[] {
         image: image || 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80',
         colorMask: colorMask || undefined,
         protectMask: protectMask || undefined,
+        colorImages,
         galleryImages: image ? [image] : [],
         description: description || 'Neuer Artikel aus dem Vereinsshop.',
         germanDescription: description || 'Neuer Artikel aus dem Vereinsshop.',
@@ -125,7 +132,7 @@ export function loadCmsArticles(): Product[] {
         isFeatured,
         isDealOfDay,
         sizes,
-        colors: STANDARD_COLORS,
+        colors: productColors || STANDARD_COLORS,
         inStock,
         features: ['Offizieller Sportwelt Artikel', 'Schnelle Lieferung', 'Hochwertige Vereinsqualität'],
         germanFeatures: ['Offizieller Sportwelt Artikel', 'Schnelle Lieferung', 'Hochwertige Vereinsqualität']
