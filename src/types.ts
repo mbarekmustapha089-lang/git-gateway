@@ -178,6 +178,7 @@ export interface CartItem {
   dtfTransfer?: DtfTransferItem;
   size?: string;
   color?: string;
+  colorHex?: string;
   quantity: number;
   totalPrice: number;
 }
