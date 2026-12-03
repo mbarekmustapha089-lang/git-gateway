@@ -156,9 +156,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     if (isProcessing) return;
     setPaymentError(null);
 
-    const fail = () => {
+    const paymentErrorMessage = (reason?: string) => {
+      const messages: Record<string, string> = {
+        payments_unavailable: 'Die Kartenzahlung ist momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+        invalid_request: 'Die Zahlungsdaten konnten nicht verarbeitet werden. Bitte laden Sie die Seite neu.',
+        invalid_amount: 'Der Bestellbetrag stimmt nicht mit dem Warenkorb überein. Bitte laden Sie die Seite neu.',
+        brand_not_allowed: 'Bitte verwenden Sie eine Visa- oder Mastercard.',
+        expired_card: 'Ihre Karte ist abgelaufen. Bitte prüfen Sie das Ablaufdatum.',
+        incorrect_cvc: 'Der Sicherheitscode (CVC) ist nicht korrekt. Bitte prüfen Sie Ihre Eingabe.',
+        card_declined: 'Ihre Bank hat die Zahlung abgelehnt. Bitte verwenden Sie eine andere Karte oder kontaktieren Sie Ihre Bank.',
+        insufficient_funds: 'Das Kartenlimit oder Guthaben reicht für diese Zahlung nicht aus.',
+        authentication_failed: 'Die Sicherheitsbestätigung Ihrer Bank war nicht erfolgreich. Bitte versuchen Sie es erneut.',
+        requires_payment_method: 'Die Bank konnte diese Zahlung nicht bestätigen. Bitte versuchen Sie es mit einer anderen Karte.',
+        resource_missing: 'Die Zahlungsdaten konnten nicht zugeordnet werden. Bitte kontaktieren Sie den Shop.',
+        provider_error: 'Der Zahlungsdienst ist momentan nicht erreichbar. Bitte versuchen Sie es später erneut.',
+        charge_not_paid: 'Stripe hat die Zahlung nicht bestätigt. Es wurde keine Bestellung als bezahlt markiert.'
+      };
+      return (reason && messages[reason]) || PAYMENT_FAILED_MESSAGE;
+    };
+
+    const fail = (reason?: string) => {
       setIsProcessing(false);
-      setPaymentError(PAYMENT_FAILED_MESSAGE);
+      setPaymentError(paymentErrorMessage(reason));
     };
 
     const stripe = stripeRef.current;
@@ -184,8 +203,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           address: { line1: form.street, postal_code: form.zip, city: form.city, country: 'DE' }
         }
       });
-      if (error || !paymentMethod || !ALLOWED_CARD_BRANDS.includes(paymentMethod.card?.brand)) {
-        fail();
+      if (error) {
+        fail(error.code || error.decline_code);
+        return;
+      }
+      if (!paymentMethod || !ALLOWED_CARD_BRANDS.includes(paymentMethod.card?.brand)) {
+        fail('brand_not_allowed');
         return;
       }
 
@@ -194,7 +217,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
-        }).then((r) => r.json().catch(() => ({})));
+        }).then(async (r) => ({
+          ...(await r.json().catch(() => ({}))),
+          httpStatus: r.status
+        }));
 
       let result = await post('/api/payments/charge', {
         paymentMethodId: paymentMethod.id,
@@ -216,7 +242,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
       // Only a provider-confirmed, server-verified payment counts as paid.
       if (result?.ok !== true || result.status !== 'succeeded' || !result.transactionId) {
-        fail();
+        fail(result?.reason || (result?.httpStatus === 503 ? 'payments_unavailable' : undefined));
         return;
       }
 
