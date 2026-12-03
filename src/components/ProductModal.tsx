@@ -87,6 +87,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 <RecolorableImage
                   colorHex={fabricColorHex}
                   src={selectedImage}
+                  colorMask={selectedImage === product.image ? product.colorMask : undefined}
                   alt={displayName}
                   className="product-image p-4 bg-white"
                   referrerPolicy="no-referrer"
