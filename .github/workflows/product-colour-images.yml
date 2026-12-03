@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "content/articles/**"
+      - "scripts/find-product-colour-images.mjs"
   workflow_dispatch:
 
 permissions:
