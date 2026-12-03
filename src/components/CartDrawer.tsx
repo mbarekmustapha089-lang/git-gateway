@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { CartItem, Language } from '../types';
 import { translations } from '../data/translations';
+import { RecolorableImage } from './RecolorableImage';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -140,8 +141,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     ) : item.isDtfTransfer ? (
                       <div className="text-2xl">🔥</div>
                     ) : item.product?.image ? (
-                      <img
+                      <RecolorableImage
                         src={item.product.image}
+                        colorHex={item.colorHex || null}
+                        colorMask={item.colorHex ? item.product.colorMask : undefined}
+                        protectMask={item.colorHex ? item.product.protectMask : undefined}
                         alt={item.product.name}
                         className="product-image p-0.5"
                         referrerPolicy="no-referrer"
