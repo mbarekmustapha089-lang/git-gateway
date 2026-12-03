@@ -34,13 +34,13 @@ function absoluteUrl(value, base) {
 }
 function extractMetaImages(html, pageUrl) {
   const found = [];
-  const meta = /<meta\\b[^>]*(?:property|name)=["'](?:og:image|og:image:url|twitter:image|twitter:image:src)["'][^>]*content=["']([^"']+)["'][^>]*>/gi;
-  const reverseMeta = /<meta\\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|og:image:url|twitter:image|twitter:image:src)["'][^>]*>/gi;
+  const meta = /<meta\b[^>]*(?:property|name)=["'](?:og:image|og:image:url|twitter:image|twitter:image:src)["'][^>]*content=["']([^"']+)["'][^>]*>/gi;
+  const reverseMeta = /<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|og:image:url|twitter:image|twitter:image:src)["'][^>]*>/gi;
   for (const re of [meta, reverseMeta]) {
     let match;
     while ((match = re.exec(html))) found.push(absoluteUrl(match[1], pageUrl));
   }
-  const ld = /<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi;
+  const ld = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let match;
   while ((match = ld.exec(html))) {
     try {
@@ -63,26 +63,30 @@ function extractMetaImages(html, pageUrl) {
 async function searchRetailerProductPage(query) {
   const searchUrl = "https://html.duckduckgo.com/html/?" + new URLSearchParams({ q: query });
   const searchResponse = await fetch(searchUrl, {
-    headers: { "user-agent": "Mozilla/5.0 (compatible; THSportweltProductImageBot/1.0)" }
+    headers: { "user-agent": "Mozilla/5.0 (compatible; THSportweltProductImageBot/1.0)" },
+    signal: AbortSignal.timeout(15000)
   });
   if (!searchResponse.ok) throw new Error("DuckDuckGo search returned HTTP " + searchResponse.status);
   const searchHtml = await searchResponse.text();
   const links = [];
   const resultLink = /<a[^>]+class=["'][^"']*result__a[^"']*["'][^>]+href=["']([^"']+)["']/gi;
   let match;
-  while ((match = resultLink.exec(searchHtml)) && links.length < 8) {
+  while ((match = resultLink.exec(searchHtml)) && links.length < 10) {
     let link = decodeHtml(match[1]);
     try {
       const parsed = new URL(link, "https://duckduckgo.com");
       const redirect = parsed.searchParams.get("uddg");
       if (redirect) link = redirect;
     } catch { continue; }
-    if (/^https?:\\/\\//i.test(link) && !/duckduckgo\\.com|google\\.com|bing\\.com/i.test(new URL(link).hostname)) {
-      if (!links.includes(link)) links.push(link);
-    }
+    try {
+      const parsedLink = new URL(link);
+      if ((parsedLink.protocol === "https:" || parsedLink.protocol === "http:") &&
+          !/duckduckgo\.com|google\.com|bing\.com/i.test(parsedLink.hostname) &&
+          !links.includes(link)) links.push(link);
+    } catch { /* Ignore malformed result URLs. */ }
   }
 
-  for (const pageUrl of links.slice(0, 6)) {
+  for (const pageUrl of links.slice(0, 8)) {
     try {
       const pageResponse = await fetch(pageUrl, {
         headers: { "user-agent": "Mozilla/5.0 (compatible; THSportweltProductImageBot/1.0)" },
@@ -104,12 +108,12 @@ const files = fs.readdirSync(articlesDir).filter(name => name.endsWith(".md"));
 let changed = 0;
 for (const name of files) {
   const file = path.join(articlesDir, name);
-  let content = fs.readFileSync(file, "utf8");
-  const fm = content.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---/);
+  const content = fs.readFileSync(file, "utf8");
+  const fm = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!fm) continue;
 
   const frontmatter = fm[1];
-  const title = scalar(frontmatter, "title") || name.replace(/\\.md$/, "");
+  const title = scalar(frontmatter, "title") || name.replace(/\.md$/, "");
   const brand = scalar(frontmatter, "brand");
   const colors = jsonField(frontmatter, "colorsJson", standardColors);
   if (!Array.isArray(colors) || !colors.length) continue;
@@ -120,8 +124,7 @@ for (const name of files) {
     if (!color?.name) continue;
     const key = String(color.name).toLowerCase();
     const current = images[key];
-    // Keep manually selected full-size images; replace only empty or known thumbnail entries.
-    if (current && !/\\/xs\\//i.test(current)) continue;
+    if (current && !/\/xs\//i.test(current)) continue;
 
     const query = [brand, title, color.name, "sports shirt product photo shop"].filter(Boolean).join(" ");
     try {
@@ -141,10 +144,10 @@ for (const name of files) {
   if (!fileChanged) continue;
   const serialized = "colorImagesJson: " + quoteYamlJson(images);
   let updated = content;
-  if (/^colorImagesJson:\\s*.*$/m.test(frontmatter)) {
-    updated = content.replace(/^colorImagesJson:\\s*.*$/m, serialized);
+  if (/^colorImagesJson:\s*.*$/m.test(frontmatter)) {
+    updated = content.replace(/^colorImagesJson:\s*.*$/m, serialized);
   } else {
-    updated = content.replace(fm[0], fm[0].replace(fm[1], fm[1] + "\\n" + serialized));
+    updated = content.replace(fm[0], fm[0].replace(fm[1], fm[1] + "\n" + serialized));
   }
   fs.writeFileSync(file, updated);
   changed++;
