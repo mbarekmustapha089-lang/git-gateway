@@ -289,8 +289,11 @@ export function analysePixels(data: Uint8ClampedArray, width: number, height: nu
       // must stay neutral, and only differ from the base by shading (not black stripes on white etc.).
       // Very dark fabrics get an absolute tolerance because their shadows approach L* = 0.
       const shading = Math.max(
-        ramp(Math.abs(Math.log(Math.max(lr, 0.01))), 0.4, 0.6),
-        ramp(Math.abs(L[i] - refL), 14, 22)
+        // Accept a wider lightness range so darker/lighter fabric panels and
+        // shaded sections of neutral garments are included consistently.
+        // Very dark graphics (e.g. black logos) remain outside this range.
+        ramp(Math.abs(Math.log(Math.max(lr, 0.01))), 0.65, 0.95),
+        ramp(Math.abs(L[i] - refL), 28, 42)
       );
       w = ramp(C, 6, 12) * shading;
     }
