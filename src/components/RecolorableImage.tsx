@@ -30,7 +30,7 @@ export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHe
     return () => {
       cancelled = true;
     };
-  }, [src, colorHex, colorMask]);
+  }, [src, colorHex, colorMask, protectMask]);
 
   // While a new colour is being computed, keep the previous recolouring of the same image to avoid flicker.
   const displaySrc =
