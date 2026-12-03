@@ -88,6 +88,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <RecolorableImage
             colorHex={fabricColorHex}
             src={product.image}
+            colorMask={product.colorMask}
             alt={displayName}
             className="product-image p-2.5 bg-white"
             referrerPolicy="no-referrer"
