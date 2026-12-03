@@ -20,5 +20,6 @@ collections:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Price", name: "price", widget: "number", value_type: "float", min: 0 }
       - { label: "Image", name: "image", widget: "image" }
+      - { label: "Colour mask (optional: white = recolour, black = protect)", name: "colorMask", widget: "image", required: false }
       - { label: "Description", name: "description", widget: "text" }
       - { label: "Body", name: "body", widget: "markdown" }
