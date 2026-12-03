@@ -72,8 +72,17 @@ async function stripe(
     // Card errors (declined, incorrect_cvc, expired_card, incorrect_number, ...) and
     // any other provider error are treated as a rejected payment.
     const err = data?.error || {};
-    console.warn("Stripe rejected request", path, err.type, err.code, err.decline_code);
-    throw new PaymentRejected(err.code || err.type || "provider_error");
+    // Log Stripe's request ID and decline details for diagnosis. Never log card data or secrets.
+    console.warn("Stripe rejected request", {
+      path,
+      httpStatus: res.status,
+      requestId: res.headers.get("request-id"),
+      type: err.type,
+      code: err.code,
+      declineCode: err.decline_code,
+      message: err.message,
+    });
+    throw new PaymentRejected(err.decline_code || err.code || err.type || "provider_error");
   }
   return data;
 }
