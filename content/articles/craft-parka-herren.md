@@ -1,5 +1,5 @@
 ---
-title: CRAFT Parka Herren
+title: CRAFT Stadion Jacke
 price: 79.9
 brand: Craft
 image: /images/uploads/craft-parka-herren-9999-black-s.jpg
