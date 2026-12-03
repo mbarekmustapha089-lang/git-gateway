@@ -9,6 +9,8 @@ interface RecolorableImageProps extends Omit<ImgProps, 'src'> {
   colorHex?: string | null;
   /** Optional grayscale mask uploaded in the admin: white recolours, black is protected. */
   colorMask?: string | null;
+  /** Optional white-on-black mask for pixels that must remain exactly original. */
+  protectMask?: string | null;
 }
 
 /**
@@ -16,14 +18,14 @@ interface RecolorableImageProps extends Omit<ImgProps, 'src'> {
  * Logos, text, stripes, graphics and the background stay untouched. Whenever the fabric
  * cannot be identified reliably, the original image is shown.
  */
-export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHex, colorMask, ...imgProps }) => {
+export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHex, colorMask, protectMask, ...imgProps }) => {
   const [recolored, setRecolored] = useState<{ key: string; url: string | null } | null>(null);
 
   useEffect(() => {
     if (!colorHex || !src) return;
     let cancelled = false;
-    recolorFabric(src, colorHex, colorMask || undefined).then((url) => {
-      if (!cancelled) setRecolored({ key: `${src}|${colorMask || 'auto'}|${colorHex}`, url });
+    recolorFabric(src, colorHex, colorMask || undefined, protectMask || undefined).then((url) => {
+      if (!cancelled) setRecolored({ key: `${src}|${colorMask || 'auto'}|${protectMask || 'none'}|${colorHex}`, url });
     });
     return () => {
       cancelled = true;
@@ -32,7 +34,7 @@ export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHe
 
   // While a new colour is being computed, keep the previous recolouring of the same image to avoid flicker.
   const displaySrc =
-    colorHex && recolored && recolored.url && recolored.key.startsWith(`${src}|${colorMask || 'auto'}|`) ? recolored.url : src;
+    colorHex && recolored && recolored.url && recolored.key.startsWith(`${src}|${colorMask || 'auto'}|${protectMask || 'none'}|`) ? recolored.url : src;
 
   return <img {...imgProps} src={displaySrc} />;
 };
