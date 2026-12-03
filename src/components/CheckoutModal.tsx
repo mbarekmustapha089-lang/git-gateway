@@ -642,7 +642,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                Wir haben die Auftragsbestätigung und den Zahlungsbeleg an <strong>{form.email || 'deine E-Mail'}</strong> gesendet. Deine Artikel werden sorgfältig kommissioniert und via DHL zugestellt.
+                Deine Zahlung wurde erfolgreich bestätigt. Du kannst den Zahlungsbeleg über „Beleg drucken“ speichern oder ausdrucken. Eine Bestellbestätigung mit PDF-Rechnung wird derzeit noch nicht automatisch per E-Mail versendet.
               </p>
 
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl max-w-md mx-auto text-left text-xs text-slate-800 space-y-1.5">
