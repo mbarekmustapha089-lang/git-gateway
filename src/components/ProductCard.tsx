@@ -8,7 +8,7 @@ interface ProductCardProps {
   product: Product;
   lang: Language;
   onQuickView: (product: Product) => void;
-  onAddToCart: (product: Product, size: string, quantity?: number, options?: { colorName?: string }) => void;
+  onAddToCart: (product: Product, size: string, quantity?: number, options?: { colorName?: string; colorHex?: string; colorImage?: string }) => void;
   isWishlisted?: boolean;
   onToggleWishlist?: (product: Product) => void;
 }
@@ -76,7 +76,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const handleAdd = () => {
     onAddToCart(product, selectedSize || product.sizes[0] || 'M', 1, {
-      colorName: getColorDisplayName(selectedColor)
+      colorName: getColorDisplayName(selectedColor),
+      colorHex: selectedColor?.hex,
+      colorImage: selectedVariantImage
     });
     setAddedAnimation(true);
     setTimeout(() => setAddedAnimation(false), 1200);
