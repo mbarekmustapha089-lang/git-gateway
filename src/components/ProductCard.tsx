@@ -26,6 +26,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [hoveredColor, setHoveredColor] = useState<{ name: string; hex: string } | null>(null);
   const [addedAnimation, setAddedAnimation] = useState(false);
   const t = translations[lang].productCard;
+  const kinderGroessen = ['116', '128', '140', '152', '164'];
+  const erwachsenenGroessen = product.sizes.filter((size) => !kinderGroessen.includes(size));
+  const kindergroessen = product.sizes.filter((size) => kinderGroessen.includes(size));
 
   const activeColor = hoveredColor || selectedColor;
   // Only recolour the product image once the customer interacts with the colour swatches.
@@ -263,28 +266,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span>{t.selectSize}</span>
             <span className="text-emerald-700 font-bold">{selectedSize}</span>
           </div>
-          <div className="flex flex-wrap gap-1 max-h-14 overflow-y-auto">
-            {product.sizes.slice(0, 5).map((sz) => (
-              <button
-                key={sz}
-                type="button"
-                onClick={() => setSelectedSize(sz)}
-                className={`px-2 py-0.5 rounded text-[11px] font-bold transition ${
-                  selectedSize === sz
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {sz}
-              </button>
-            ))}
-            {product.sizes.length > 5 && (
-              <span
-                onClick={() => onQuickView(product)}
-                className="text-[10px] text-slate-400 self-center px-1 font-medium cursor-pointer hover:underline"
-              >
-                +{product.sizes.length - 5}
-              </span>
+          <div className="space-y-2">
+            {erwachsenenGroessen.length > 0 && (
+              <div>
+                <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">{lang === 'de' ? 'Erwachsene' : 'Adults'}</div>
+                <div className="flex flex-wrap gap-1">
+                  {erwachsenenGroessen.slice(0, 5).map((sz) => (
+                    <button key={sz} type="button" onClick={() => setSelectedSize(sz)} className={`px-2 py-0.5 rounded text-[11px] font-bold transition ${selectedSize === sz ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>{sz}</button>
+                  ))}
+                  {erwachsenenGroessen.length > 5 && <span onClick={() => onQuickView(product)} className="text-[10px] text-slate-400 self-center px-1 cursor-pointer">+{erwachsenenGroessen.length - 5}</span>}
+                </div>
+              </div>
+            )}
+            {kindergroessen.length > 0 && (
+              <div>
+                <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">{lang === 'de' ? 'Kinder' : 'Children'}</div>
+                <div className="flex flex-wrap gap-1">
+                  {kindergroessen.map((sz) => (
+                    <button key={sz} type="button" onClick={() => setSelectedSize(sz)} className={`px-2 py-0.5 rounded text-[11px] font-bold transition ${selectedSize === sz ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>{sz}</button>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         </div>
