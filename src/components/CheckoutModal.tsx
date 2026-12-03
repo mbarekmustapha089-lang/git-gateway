@@ -167,6 +167,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         card_declined: 'Ihre Bank hat die Zahlung abgelehnt. Bitte verwenden Sie eine andere Karte oder kontaktieren Sie Ihre Bank.',
         insufficient_funds: 'Das Kartenlimit oder Guthaben reicht für diese Zahlung nicht aus.',
         authentication_failed: 'Die Sicherheitsbestätigung Ihrer Bank war nicht erfolgreich. Bitte versuchen Sie es erneut.',
+        payment_intent_authentication_failure: 'Die Sicherheitsbestätigung Ihrer Bank war nicht erfolgreich. Bitte versuchen Sie es erneut.',
         requires_payment_method: 'Die Bank konnte diese Zahlung nicht bestätigen. Bitte versuchen Sie es mit einer anderen Karte.',
         resource_missing: 'Die Zahlungsdaten konnten nicht zugeordnet werden. Bitte kontaktieren Sie den Shop.',
         provider_error: 'Der Zahlungsdienst ist momentan nicht erreichbar. Bitte versuchen Sie es später erneut.',
@@ -230,14 +231,33 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         customer: { email: form.email, name: `${form.firstName} ${form.lastName}`.trim() }
       });
 
-      // 3D Secure: let the bank authenticate the cardholder, then re-verify with Stripe.
+      // 3D Secure: let Stripe.js complete the issuer challenge, then verify the PaymentIntent on our server.
       if (result?.status === 'requires_action' && result.clientSecret) {
+        const paymentIntentId = result.paymentIntentId;
         const action = await stripe.handleNextAction({ clientSecret: result.clientSecret });
+
         if (action.error) {
-          fail();
+          // Never log the client secret. Keep the Stripe error details for diagnosis.
+          console.error('Stripe 3D Secure authentication failed', {
+            code: action.error.code,
+            type: action.error.type,
+            message: action.error.message
+          });
+
+          // Ask our server for Stripe's final PaymentIntent status and reason.
+          const verification = await post('/api/payments/verify', { paymentIntentId });
+          fail(verification?.reason || action.error.code || 'authentication_failed');
           return;
         }
-        result = await post('/api/payments/verify', { paymentIntentId: result.paymentIntentId });
+
+        if (action.paymentIntent && !['succeeded', 'processing'].includes(action.paymentIntent.status)) {
+          console.error('Unexpected PaymentIntent status after 3D Secure', {
+            status: action.paymentIntent.status
+          });
+        }
+
+        // The server remains the authority: only a succeeded PaymentIntent is accepted.
+        result = await post('/api/payments/verify', { paymentIntentId });
       }
 
       // Only a provider-confirmed, server-verified payment counts as paid.
