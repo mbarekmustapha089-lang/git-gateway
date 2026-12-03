@@ -152,7 +152,7 @@ export default function App() {
     product: Product,
     size: string,
     quantity = 1,
-    options?: { colorName?: string; withCrest?: boolean }
+    options?: { colorName?: string; colorHex?: string; colorImage?: string; withCrest?: boolean }
   ) => {
     setCart(prev => {
       const colorSuffix = options?.colorName ? ` (${options.colorName.split(' / ')[0]})` : '';
@@ -179,7 +179,8 @@ export default function App() {
       const newItem: CartItem = {
         id: `cart-${product.id}-${finalSize}-${Date.now()}`,
         productId: product.id,
-        product,
+        product: options?.colorImage ? { ...product, image: options.colorImage } : product,
+        colorHex: options?.colorImage ? undefined : options?.colorHex,
         size: finalSize,
         quantity,
         totalPrice: pricePerUnit * quantity,
