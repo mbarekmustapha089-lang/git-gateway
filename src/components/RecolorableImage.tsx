@@ -23,7 +23,7 @@ export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHe
     if (!colorHex || !src) return;
     let cancelled = false;
     recolorFabric(src, colorHex, colorMask || undefined).then((url) => {
-      if (!cancelled) setRecolored({ key: `${src}|${colorHex}`, url });
+      if (!cancelled) setRecolored({ key: `${src}|${colorMask || 'auto'}|${colorHex}`, url });
     });
     return () => {
       cancelled = true;
@@ -32,7 +32,7 @@ export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHe
 
   // While a new colour is being computed, keep the previous recolouring of the same image to avoid flicker.
   const displaySrc =
-    colorHex && recolored && recolored.url && recolored.key.startsWith(`${src}|`) ? recolored.url : src;
+    colorHex && recolored && recolored.url && recolored.key.startsWith(`${src}|${colorMask || 'auto'}|`) ? recolored.url : src;
 
   return <img {...imgProps} src={displaySrc} />;
 };
