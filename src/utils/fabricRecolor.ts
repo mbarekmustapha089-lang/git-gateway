@@ -422,35 +422,63 @@ function render(an: Analysis, hex: string): Promise<string | null> {
 }
 
 
-/** Build a pixel mask from an admin-supplied grayscale PNG (white = recolour, black = protect). */
-async function analyseWithMask(src: string, maskSrc: string): Promise<Analysis | null> {
+/** Apply optional admin masks. Colour mask: white recolours / black protects.
+ * Protection mask: white preserves the exact original pixels, black has no effect.
+ * The final weight is the colour mask (or automatic segmentation) minus protection.
+ */
+async function analyseWithMasks(src: string, colorMaskSrc?: string, protectMaskSrc?: string): Promise<Analysis | null> {
+  let an: Analysis | null = null;
   try {
-    const [img, mask] = await Promise.all([loadImage(src), loadImage(maskSrc)]);
-    const width = Math.min(MAX_DIMENSION, img.naturalWidth);
-    const height = Math.max(1, Math.round(img.naturalHeight * width / img.naturalWidth));
-    const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return null;
-    ctx.drawImage(img, 0, 0, width, height);
-    const data = ctx.getImageData(0, 0, width, height).data;
-    ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(mask, 0, 0, width, height);
-    const maskData = ctx.getImageData(0, 0, width, height).data;
-    const L = new Float32Array(width * height);
-    const weight = new Float32Array(width * height);
-    const selected: number[] = [];
-    for (let i = 0; i < width * height; i++) {
-      const lab = rgbToLab(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
-      L[i] = lab[0];
-      weight[i] = (maskData[i * 4] / 255) * (maskData[i * 4 + 3] / 255);
-      if (weight[i] > 0.5 && data[i * 4 + 3] >= 128) selected.push(i);
+    if (colorMaskSrc) {
+      const [img, mask] = await Promise.all([loadImage(src), loadImage(colorMaskSrc)]);
+      const width = Math.min(MAX_DIMENSION, img.naturalWidth);
+      const height = Math.max(1, Math.round(img.naturalHeight * width / img.naturalWidth));
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, width, height);
+      const data = ctx.getImageData(0, 0, width, height).data;
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(mask, 0, 0, width, height);
+      const maskData = ctx.getImageData(0, 0, width, height).data;
+      const L = new Float32Array(width * height);
+      const weight = new Float32Array(width * height);
+      const selected: number[] = [];
+      for (let i = 0; i < width * height; i++) {
+        const lab = rgbToLab(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+        L[i] = lab[0];
+        const brightness = (maskData[i * 4] + maskData[i * 4 + 1] + maskData[i * 4 + 2]) / (3 * 255);
+        weight[i] = brightness * (maskData[i * 4 + 3] / 255);
+        if (weight[i] > 0.5 && data[i * 4 + 3] >= 128) selected.push(i);
+      }
+      if (selected.length < 50) return null;
+      const refL = Math.max(median(selected.map(i => L[i])), 3);
+      const labs = selected.map(i => rgbToLab(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]));
+      const refLab: [number, number, number] = [refL, median(labs.map(v => v[1])), median(labs.map(v => v[2]))];
+      an = { width, height, data, L, weight, refL, refLab };
+    } else {
+      an = await analyse(src);
     }
-    if (selected.length < 50) return null;
-    const refL = Math.max(median(selected.map(i => L[i])), 3);
-    const labs = selected.map(i => rgbToLab(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]));
-    const refLab: [number, number, number] = [refL, median(labs.map(v => v[1])), median(labs.map(v => v[2]))];
-    return { width, height, data, L, weight, refL, refLab };
+    if (!an) return null;
+
+    if (protectMaskSrc) {
+      const protect = await loadImage(protectMaskSrc);
+      const canvas = document.createElement('canvas');
+      canvas.width = an.width; canvas.height = an.height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(protect, 0, 0, an.width, an.height);
+      const maskData = ctx.getImageData(0, 0, an.width, an.height).data;
+      for (let i = 0; i < an.weight.length; i++) {
+        const brightness = (maskData[i * 4] + maskData[i * 4 + 1] + maskData[i * 4 + 2]) / (3 * 255);
+        const protection = brightness * (maskData[i * 4 + 3] / 255);
+        an.weight[i] *= 1 - protection;
+      }
+    }
+    let selectedCount = 0;
+    for (let i = 0; i < an.weight.length; i++) if (an.weight[i] > 0.5) selectedCount++;
+    return selectedCount >= 50 ? an : null;
   } catch {
     return null;
   }
@@ -460,14 +488,15 @@ async function analyseWithMask(src: string, maskSrc: string): Promise<Analysis |
  * Returns an object URL of the product image with only its fabric recoloured to `hex`,
  * or `null` when the original image should be shown instead.
  */
-export function recolorFabric(src: string, hex: string, maskSrc?: string): Promise<string | null> {
-  const key = `${src}|${maskSrc || 'auto'}|${hex.toLowerCase()}`;
+export function recolorFabric(src: string, hex: string, maskSrc?: string, protectMaskSrc?: string): Promise<string | null> {
+  const key = `${src}|${maskSrc || 'auto'}|${protectMaskSrc || 'none'}|${hex.toLowerCase()}`;
   let res = resultCache.get(key);
   if (!res) {
-    let an = analysisCache.get(src + '|' + (maskSrc || 'auto'));
+    const analysisKey = src + '|' + (maskSrc || 'auto') + '|' + (protectMaskSrc || 'none');
+    let an = analysisCache.get(analysisKey);
     if (!an) {
-      an = (maskSrc ? analyseWithMask(src, maskSrc) : analyse(src)).catch(() => null);
-      analysisCache.set(src + '|' + (maskSrc || 'auto'), an);
+      an = analyseWithMasks(src, maskSrc, protectMaskSrc).catch(() => null);
+      analysisCache.set(analysisKey, an);
     }
     res = an.then((a) => {
       if (!a) return null;
