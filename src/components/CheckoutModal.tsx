@@ -42,6 +42,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [step, setStep] = useState<'form' | 'success'>('form');
   const [orderNumber, setOrderNumber] = useState('');
   const [transactionId, setTransactionId] = useState('');
+  const [confirmationEmailSent, setConfirmationEmailSent] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [paymentConfig, setPaymentConfig] = useState<MerchantPaymentConfig>(getPaymentConfig());
@@ -74,6 +75,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setStep('form');
       setIsProcessing(false);
       setPaymentError(null);
+      setConfirmationEmailSent(false);
     }
   }, [isOpen]);
 
@@ -229,8 +231,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         paymentMethodId: paymentMethod.id,
         orderNumber: generatedOrder,
         amountCents: Math.round(total * 100),
-        items: checkoutItems.map((i) => ({ totalPrice: i.totalPrice || 0 })),
-        customer: { email: form.email, name: `${form.firstName} ${form.lastName}`.trim() }
+        items: checkoutItems.map((i) => ({
+          name: i.product ? (lang === 'de' ? i.product.germanName : i.product.name) : i.isCustomKit ? 'Individueller Vereins-Trikotsatz' : i.dtfTransfer?.title || 'Artikel',
+          size: i.size || '',
+          color: i.color || '',
+          quantity: i.quantity || 1,
+          totalPrice: i.totalPrice || 0
+        })),
+        customer: { email: form.email, name: `${form.firstName} ${form.lastName}`.trim(), street: form.street, zip: form.zip, city: form.city, phone: form.phone }
       });
 
       // 3D Secure: let Stripe.js complete the issuer challenge, then verify the PaymentIntent on our server.
@@ -274,6 +282,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
       setOrderNumber(result.orderNumber || generatedOrder);
       setTransactionId(result.transactionId);
+      setConfirmationEmailSent(result.confirmationEmailSent === true);
       setIsProcessing(false);
       setStep('success');
 
@@ -642,7 +651,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                Deine Zahlung wurde erfolgreich bestätigt. Du kannst den Zahlungsbeleg über „Beleg drucken“ speichern oder ausdrucken. Eine Bestellbestätigung mit PDF-Rechnung wird derzeit noch nicht automatisch per E-Mail versendet.
+                {confirmationEmailSent
+                  ? <>Die Bestellbestätigung und dein Zahlungsbeleg als PDF wurden an <strong>{form.email}</strong> gesendet.</>
+                  : <>Deine Zahlung wurde bestätigt. Die automatische E-Mail mit PDF-Zahlungsbeleg ist noch nicht verfügbar. Du kannst den Beleg über „Beleg drucken“ speichern oder ausdrucken.</>}
               </p>
 
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl max-w-md mx-auto text-left text-xs text-slate-800 space-y-1.5">
