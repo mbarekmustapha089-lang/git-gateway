@@ -29,14 +29,16 @@ function getKeys(context: Context) {
   const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY || "";
   if (!secretKey || !publishableKey) return null;
 
-  const isTest = secretKey.startsWith("sk_test_") || publishableKey.startsWith("pk_test_");
-  const isLive = secretKey.startsWith("sk_live_") || secretKey.startsWith("rk_live_");
-  // Test keys are allowed on every deploy context (including production) so the shop
-  // can run Stripe test payments until live keys are configured.
-  if (!isTest && !isLive) return null;
+  const secretIsTest = secretKey.startsWith("sk_test_");
+  const secretIsLive = secretKey.startsWith("sk_live_") || secretKey.startsWith("rk_live_");
+  const publishableIsTest = publishableKey.startsWith("pk_test_");
+  const publishableIsLive = publishableKey.startsWith("pk_live_");
+
+  // A secret key and publishable key must belong to the same Stripe mode.
+  // In particular, never accept a live secret key with a test publishable key.
+  if ((!secretIsTest && !secretIsLive) || (!publishableIsTest && !publishableIsLive)) return null;
+  if (secretIsTest !== publishableIsTest || secretIsLive !== publishableIsLive) return null;
   void context;
-  // Never mix modes (e.g. live secret with test publishable key).
-  if (isTest !== publishableKey.startsWith("pk_test_")) return null;
 
   return { secretKey, publishableKey };
 }
