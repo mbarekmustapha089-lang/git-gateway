@@ -36,6 +36,7 @@ export function loadCmsArticles(): Product[] {
       let price = 0;
       let originalPrice: number | undefined = undefined;
       let image = '';
+      let colorMask = '';
       let description = '';
       let category = 'shirts';
       let subcategory = 'Artikel';
@@ -53,6 +54,7 @@ export function loadCmsArticles(): Product[] {
           price = Number(json.price) || 0;
           originalPrice = json.originalPrice ? Number(json.originalPrice) : undefined;
           image = json.image || '';
+          colorMask = json.colorMask || '';
           description = json.description || json.body || '';
           category = json.category || 'shirts';
           subcategory = json.subcategory || 'Artikel';
@@ -85,6 +87,7 @@ export function loadCmsArticles(): Product[] {
               else if (k === 'price') price = Number(v) || 0;
               else if (k === 'originalPrice') originalPrice = Number(v) || undefined;
               else if (k === 'image') image = v;
+              else if (k === 'colorMask') colorMask = v;
               else if (k === 'description') description = v;
               else if (k === 'category') category = v;
               else if (k === 'subcategory') subcategory = v;
@@ -107,6 +110,7 @@ export function loadCmsArticles(): Product[] {
         rating: 5.0,
         reviewsCount: 1,
         image: image || 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80',
+        colorMask: colorMask || undefined,
         galleryImages: image ? [image] : [],
         description: description || 'Neuer Artikel aus dem Vereinsshop.',
         germanDescription: description || 'Neuer Artikel aus dem Vereinsshop.',
