@@ -199,8 +199,8 @@ async function handleCharge(req: Request, context: Context) {
         payment_method: paymentMethodId,
         "payment_method_types[]": "card",
         confirm: "true",
-        // Ask the card issuer for 3D Secure whenever it is available.
-        "payment_method_options[card][request_three_d_secure]": "automatic",
+        // Prefer an active 3D Secure challenge (for example, bank app approval/pushTAN). The issuer makes the final decision.
+        "payment_method_options[card][request_three_d_secure]": "challenge",
         description: `TH Sportwelt Bestellung ${orderNumber}`,
         "metadata[order_number]": orderNumber,
         ...(typeof customer.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)
