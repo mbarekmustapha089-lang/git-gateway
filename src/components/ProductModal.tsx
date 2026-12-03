@@ -58,6 +58,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     return color.name;
   };
 
+  const kinderGroessen = ['116', '128', '140', '152', '164'];
+  const erwachsenenGroessen = product.sizes.filter((size) => !kinderGroessen.includes(size));
+  const kindergroessen = product.sizes.filter((size) => kinderGroessen.includes(size));
+
   const isTorwarthose = product.category === 'torwarthose';
   const isHandschoe = product.category === 'handschoe';
 
@@ -271,22 +275,26 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   <span>{lang === 'de' ? 'Größe wählen (EU / International):' : 'Select Size:'}</span>
                   <span className="text-emerald-600">{selectedSize}</span>
                 </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {product.sizes.map((sz) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => setSelectedSize(sz)}
-                      className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
-                        selectedSize === sz
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800 shadow-sm ring-1 ring-emerald-600'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                </div>
+                {erwachsenenGroessen.length > 0 && (
+                  <div className="mb-3">
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">{lang === 'de' ? 'Erwachsenengrößen' : 'Adult sizes'}</div>
+                    <div className="grid grid-cols-4 gap-2">
+                      {erwachsenenGroessen.map((sz) => (
+                        <button key={sz} type="button" onClick={() => setSelectedSize(sz)} className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${selectedSize === sz ? 'border-emerald-600 bg-emerald-50 text-emerald-800 shadow-sm ring-1 ring-emerald-600' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>{sz}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {kindergroessen.length > 0 && (
+                  <div>
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">{lang === 'de' ? 'Kindergrößen' : 'Children sizes'}</div>
+                    <div className="grid grid-cols-4 gap-2">
+                      {kindergroessen.map((sz) => (
+                        <button key={sz} type="button" onClick={() => setSelectedSize(sz)} className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${selectedSize === sz ? 'border-emerald-600 bg-emerald-50 text-emerald-800 shadow-sm ring-1 ring-emerald-600' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>{sz}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
