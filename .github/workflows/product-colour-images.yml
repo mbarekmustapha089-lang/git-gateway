@@ -1,0 +1,38 @@
+name: Find high-quality product colour images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/articles/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  find-product-images:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[auto-color-images]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Search official manufacturer images
+        env:
+          SERPAPI_API_KEY: \${{ secrets.SERPAPI_API_KEY }}
+        run: node scripts/find-product-colour-images.mjs
+      - name: Commit discovered high-resolution image URLs
+        run: |
+          if [[ -n "$(git status --porcelain content/articles)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add content/articles
+            git commit -m "[auto-color-images] Add high-resolution product colour images"
+            git push
+          else
+            echo "No product image updates needed."
+          fi
