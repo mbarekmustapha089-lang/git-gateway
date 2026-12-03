@@ -7,6 +7,8 @@ interface RecolorableImageProps extends Omit<ImgProps, 'src'> {
   src: string;
   /** Colour to apply to the fabric only. `null` shows the original image. */
   colorHex?: string | null;
+  /** Optional grayscale mask uploaded in the admin: white recolours, black is protected. */
+  colorMask?: string | null;
 }
 
 /**
@@ -14,19 +16,19 @@ interface RecolorableImageProps extends Omit<ImgProps, 'src'> {
  * Logos, text, stripes, graphics and the background stay untouched. Whenever the fabric
  * cannot be identified reliably, the original image is shown.
  */
-export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHex, ...imgProps }) => {
+export const RecolorableImage: React.FC<RecolorableImageProps> = ({ src, colorHex, colorMask, ...imgProps }) => {
   const [recolored, setRecolored] = useState<{ key: string; url: string | null } | null>(null);
 
   useEffect(() => {
     if (!colorHex || !src) return;
     let cancelled = false;
-    recolorFabric(src, colorHex).then((url) => {
+    recolorFabric(src, colorHex, colorMask || undefined).then((url) => {
       if (!cancelled) setRecolored({ key: `${src}|${colorHex}`, url });
     });
     return () => {
       cancelled = true;
     };
-  }, [src, colorHex]);
+  }, [src, colorHex, colorMask]);
 
   // While a new colour is being computed, keep the previous recolouring of the same image to avoid flicker.
   const displaySrc =
