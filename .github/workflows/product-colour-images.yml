@@ -1,4 +1,4 @@
-name: Find high-quality product colour images
+name: Find product colour images
 
 on:
   push:
@@ -21,17 +21,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Search official manufacturer images
-        env:
-          SERPAPI_API_KEY: \${{ secrets.SERPAPI_API_KEY }}
+      - name: Find product images on public retailer pages
         run: node scripts/find-product-colour-images.mjs
-      - name: Commit discovered high-resolution image URLs
+      - name: Commit discovered product image URLs
         run: |
           if [[ -n "$(git status --porcelain content/articles)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add content/articles
-            git commit -m "[auto-color-images] Add high-resolution product colour images"
+            git commit -m "[auto-color-images] Add product colour images"
             git push
           else
             echo "No product image updates needed."
