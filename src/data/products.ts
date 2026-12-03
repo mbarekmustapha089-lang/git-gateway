@@ -1,5 +1,7 @@
 import { Product, ProductColor, BrandName } from '../types';
 
+export const KINDER_GROESSEN = ['116', '128', '140', '152', '164'];
+
 export const STANDARD_COLORS: ProductColor[] = [
   { name: 'Blau', hex: '#2563EB' },
   { name: 'Rot', hex: '#DC2626' },
@@ -65,7 +67,8 @@ export function loadCmsArticles(): Product[] {
           category = json.category || 'shirts';
           subcategory = json.subcategory || 'Artikel';
           brand = json.brand;
-          if (Array.isArray(json.sizes)) sizes = json.sizes;
+          if (Array.isArray(json.sizes)) sizes = json.sizes.map(String);
+          if (json.sizesJson) { try { const parsedSizes = JSON.parse(json.sizesJson); if (Array.isArray(parsedSizes)) sizes = parsedSizes.map(String); } catch { console.warn('Invalid sizesJson in', path); } }
           if (json.inStock !== undefined) inStock = Boolean(json.inStock);
           badge = json.badge;
           isFeatured = Boolean(json.isFeatured);
@@ -101,6 +104,7 @@ export function loadCmsArticles(): Product[] {
               else if (k === 'category') category = v;
               else if (k === 'subcategory') subcategory = v;
               else if (k === 'brand') brand = v as BrandName;
+              else if (k === 'sizesJson') { try { const parsedSizes = JSON.parse(v); if (Array.isArray(parsedSizes)) sizes = parsedSizes.map(String); } catch { console.warn('Invalid sizesJson in', path); } }
               else if (k === 'badge') badge = v;
               else if (k === 'isFeatured') isFeatured = v === 'true';
               else if (k === 'isDealOfDay') isDealOfDay = v === 'true';
@@ -131,7 +135,7 @@ export function loadCmsArticles(): Product[] {
         badge,
         isFeatured,
         isDealOfDay,
-        sizes,
+        sizes: Array.from(new Set([...sizes, ...KINDER_GROESSEN])),
         colors: productColors || STANDARD_COLORS,
         inStock,
         features: ['Offizieller Sportwelt Artikel', 'Schnelle Lieferung', 'Hochwertige Vereinsqualität'],
@@ -148,7 +152,7 @@ export function loadCmsArticles(): Product[] {
     if (local) {
       const parsed = JSON.parse(local);
       if (Array.isArray(parsed)) {
-        products.push(...parsed);
+        products.push(...parsed.map((product: Product) => ({ ...product, sizes: Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])) })));
       }
     }
   } catch {}
