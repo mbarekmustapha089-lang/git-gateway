@@ -88,6 +88,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   colorHex={fabricColorHex}
                   src={selectedImage}
                   colorMask={selectedImage === product.image ? product.colorMask : undefined}
+                  protectMask={selectedImage === product.image ? product.protectMask : undefined}
                   alt={displayName}
                   className="product-image p-4 bg-white"
                   referrerPolicy="no-referrer"
