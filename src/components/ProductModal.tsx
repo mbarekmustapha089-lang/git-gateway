@@ -9,7 +9,7 @@ interface ProductModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang: Language;
-  onAddToCart: (product: Product, size: string, quantity: number, options?: { colorName?: string }) => void;
+  onAddToCart: (product: Product, size: string, quantity: number, options?: { colorName?: string; colorHex?: string; colorImage?: string }) => void;
 }
 
 export const ProductModal: React.FC<ProductModalProps> = ({
@@ -67,7 +67,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
   const handleAdd = () => {
     onAddToCart(product, selectedSize, quantity, {
-      colorName: getColorDisplayName(selectedColor)
+      colorName: getColorDisplayName(selectedColor),
+      colorHex: selectedColor?.hex,
+      colorImage: selectedVariantImage
     });
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
