@@ -36,19 +36,28 @@ function quoteYamlJson(value) {
   return "'" + JSON.stringify(value).replace(/'/g, "''") + "'";
 }
 async function searchImage(query, domain) {
-  const params = new URLSearchParams({
-    engine: "google_images",
-    q: query + " site:" + domain,
-    api_key: apiKey,
-    safe: "active"
-  });
-  const response = await fetch("https://serpapi.com/search.json?" + params);
-  if (!response.ok) throw new Error("SerpApi returned HTTP " + response.status);
-  const data = await response.json();
-  const candidates = Array.isArray(data.images_results) ? data.images_results : [];
-  return candidates
-    .filter(x => x.original && Number(x.original_width) >= 800 && Number(x.original_height) >= 800)
-    .sort((a, b) => (Number(b.original_width) * Number(b.original_height)) - (Number(a.original_width) * Number(a.original_height)))[0]?.original || "";
+  // Prefer the manufacturer, then allow reputable retailers and other product-photo sources.
+  const searches = [query + " site:" + domain, query + " product photo"];
+  for (const searchQuery of searches) {
+    const params = new URLSearchParams({
+      engine: "google_images",
+      q: searchQuery,
+      api_key: apiKey,
+      safe: "active"
+    });
+    const response = await fetch("https://serpapi.com/search.json?" + params);
+    if (!response.ok) throw new Error("SerpApi returned HTTP " + response.status);
+    const data = await response.json();
+    const candidates = Array.isArray(data.images_results) ? data.images_results : [];
+    const best = candidates
+      .filter(x => x.original && (
+        !Number(x.original_width) || !Number(x.original_height) ||
+        (Number(x.original_width) >= 350 && Number(x.original_height) >= 350)
+      ))
+      .sort((a, b) => (Number(b.original_width || 0) * Number(b.original_height || 0)) - (Number(a.original_width || 0) * Number(a.original_height || 0)))[0]?.original;
+    if (best) return best;
+  }
+  return "";
 }
 
 const files = fs.readdirSync(articlesDir).filter(name => name.endsWith(".md"));
@@ -86,7 +95,7 @@ for (const name of files) {
       fileChanged = true;
       console.log("Found high-resolution " + color.name + " image for " + title + ".");
     } else {
-      console.log("No 800px+ official image found for " + title + " / " + color.name + ".");
+      console.log("No suitable product image found for " + title + " / " + color.name + ".");
     }
   }
 
