@@ -37,6 +37,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   // Only recolour the product image once the customer interacts with the colour swatches.
   const [colorTouched, setColorTouched] = useState(false);
   const fabricColorHex = hoveredColor?.hex ?? (colorTouched ? selectedColor?.hex ?? null : null);
+  const chosenColorForImage = hoveredColor || (colorTouched ? selectedColor : null);
+  const selectedVariantImage = selectedImage === product.image && chosenColorForImage
+    ? product.colorImages?.[chosenColorForImage.name.toLowerCase()]
+    : undefined;
 
   const getColorDisplayName = (color: { name: string; hex: string } | null) => {
     if (!color) return '';
@@ -85,10 +89,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           <div className="p-6 bg-slate-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200">
             <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-inner border border-slate-200 relative mb-4 flex items-center justify-center p-3">
                 <RecolorableImage
-                  colorHex={fabricColorHex}
-                  src={selectedImage}
-                  colorMask={selectedImage === product.image ? product.colorMask : undefined}
-                  protectMask={selectedImage === product.image ? product.protectMask : undefined}
+                  colorHex={selectedVariantImage ? null : fabricColorHex}
+                  src={selectedVariantImage || selectedImage}
+                  colorMask={selectedImage === product.image && !selectedVariantImage ? product.colorMask : undefined}
+                  protectMask={selectedImage === product.image && !selectedVariantImage ? product.protectMask : undefined}
                   alt={displayName}
                   className="product-image p-4 bg-white"
                   referrerPolicy="no-referrer"
