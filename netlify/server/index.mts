@@ -138,7 +138,7 @@ function pdfText(value: unknown) {
 }
 function createReceiptPdf(lines: string[]) {
   const commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
-  for (const line of lines.slice(0, 48)) commands.push(\`(\${pdfText(line)}) Tj\`, "T*");
+  for (const line of lines.slice(0, 48)) commands.push(`(${pdfText(line)}) Tj`, "T*");
   commands.push("ET");
   const stream = commands.join("\n");
   const objects = [
@@ -146,15 +146,15 @@ function createReceiptPdf(lines: string[]) {
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    \`<< /Length \${stream.length} >>\nstream\n\${stream}\nendstream\`
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
   ];
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
-  objects.forEach((obj, index) => { offsets.push(pdf.length); pdf += \`\${index + 1} 0 obj\n\${obj}\nendobj\n\`; });
+  objects.forEach((obj, index) => { offsets.push(pdf.length); pdf += `${index + 1} 0 obj\n${obj}\nendobj\n`; });
   const xref = pdf.length;
-  pdf += \`xref\n0 \${objects.length + 1}\n0000000000 65535 f \n\`;
-  for (const offset of offsets.slice(1)) pdf += \`\${String(offset).padStart(10, "0")} 00000 n \n\`;
-  pdf += \`trailer\n<< /Size \${objects.length + 1} /Root 1 0 R >>\nstartxref\n\${xref}\n%%EOF\`;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   return btoa(pdf);
 }
 
@@ -163,7 +163,7 @@ async function sendOrderReceipt(secretKey: string, paymentIntentId: string) {
   const apiKey = process.env.RESEND_API_KEY || "";
   const from = process.env.EMAIL_FROM || "";
   if (!apiKey || !from) return false;
-  const pi = await stripe(secretKey, "GET", \`/payment_intents/\${encodeURIComponent(paymentIntentId)}\`);
+  const pi = await stripe(secretKey, "GET", `/payment_intents/${encodeURIComponent(paymentIntentId)}`);
   if (pi.status !== "succeeded") return false;
   const meta = pi.metadata || {};
   const email = String(meta.customer_email || "");
@@ -174,7 +174,7 @@ async function sendOrderReceipt(secretKey: string, paymentIntentId: string) {
   const items: Array<{name:string;size:string;color:string;quantity:number;totalPrice:number}> = [];
   for (let i=0;i<count;i++) {
     try {
-      const item=JSON.parse(String(meta[\`order_item_\${i}\`] || "{}"));
+      const item=JSON.parse(String(meta[`order_item_${i}`] || "{}"));
       items.push({name:String(item.name||"Artikel").slice(0,100),size:String(item.size||"").slice(0,30),color:String(item.color||"").slice(0,50),quantity:Math.max(1,Math.min(999,Number(item.quantity)||1)),totalPrice:Math.max(0,Number(item.totalPrice)||0)});
     } catch {}
   }
@@ -184,22 +184,22 @@ async function sendOrderReceipt(secretKey: string, paymentIntentId: string) {
     process.env.INVOICE_SELLER_NAME || "TH SPORTWELT",
     "ZAHLUNGSBELEG UND BESTELLUEBERSICHT",
     "",
-    \`Bestellnummer: \${orderNumber}\`,
-    \`Datum: \${new Date((pi.created || Date.now()/1000)*1000).toLocaleDateString("de-DE")}\`,
-    \`Kunde: \${customerName}\`,
-    \`E-Mail: \${email}\`,
-    \`Lieferadresse: \${meta.customer_street||""}, \${meta.customer_zip||""} \${meta.customer_city||""}\`,
+    `Bestellnummer: ${orderNumber}`,
+    `Datum: ${new Date((pi.created || Date.now()/1000)*1000).toLocaleDateString("de-DE")}`,
+    `Kunde: ${customerName}`,
+    `E-Mail: ${email}`,
+    `Lieferadresse: ${meta.customer_street||""}, ${meta.customer_zip||""} ${meta.customer_city||""}`,
     "",
     "BESTELLTE ARTIKEL"
   ];
-  items.forEach(item=>lines.push(\`\${item.quantity} x \${item.name}\${item.size?\` | Groesse: \${item.size}\`:""}\${item.color?\` | Farbe: \${item.color}\`:""} | \${item.totalPrice.toFixed(2)} EUR\`));
-  lines.push("",\`Gesamtbetrag bezahlt: \${total.toFixed(2)} EUR\`,"Zahlungsart: Kreditkarte","Zahlungsstatus: Erfolgreich bestaetigt",\`Stripe-Transaktion: \${pi.id}\`,"","Dies ist ein Zahlungsbeleg und keine steuerliche Rechnung.");
+  items.forEach(item=>lines.push(`${item.quantity} x ${item.name}${item.size?` | Groesse: ${item.size}`:""}${item.color?` | Farbe: ${item.color}`:""} | ${item.totalPrice.toFixed(2)} EUR`));
+  lines.push("",`Gesamtbetrag bezahlt: ${total.toFixed(2)} EUR`,"Zahlungsart: Kreditkarte","Zahlungsstatus: Erfolgreich bestaetigt",`Stripe-Transaktion: ${pi.id}`,"","Dies ist ein Zahlungsbeleg und keine steuerliche Rechnung.");
   const pdf=createReceiptPdf(lines);
   const safeName=customerName.replace(/[&<>"]/g,"");
-  const html=\`<div style="font-family:Arial,sans-serif;color:#172033;max-width:620px;margin:auto"><h2>Vielen Dank fuer deine Bestellung bei TH SPORTWELT!</h2><p>Hallo \${safeName},</p><p>deine Kartenzahlung wurde erfolgreich bestaetigt.</p><p><strong>Bestellnummer:</strong> \${orderNumber}<br><strong>Gesamtbetrag:</strong> \${total.toFixed(2)} EUR</p><p>Im Anhang findest du deinen Zahlungsbeleg mit der Bestelluebersicht als PDF.</p><p>Sportliche Gruesse<br>TH SPORTWELT</p></div>\`;
-  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:\`Bearer \${apiKey}\`,"Content-Type":"application/json","Idempotency-Key":\`th-sportwelt-order-\${orderNumber}\`},body:JSON.stringify({from,to:[email],subject:\`Bestellbestaetigung \${orderNumber} - TH SPORTWELT\`,html,attachments:[{filename:\`Zahlungsbeleg-\${orderNumber}.pdf\`,content:pdf}]})});
+  const html=`<div style="font-family:Arial,sans-serif;color:#172033;max-width:620px;margin:auto"><h2>Vielen Dank fuer deine Bestellung bei TH SPORTWELT!</h2><p>Hallo ${safeName},</p><p>deine Kartenzahlung wurde erfolgreich bestaetigt.</p><p><strong>Bestellnummer:</strong> ${orderNumber}<br><strong>Gesamtbetrag:</strong> ${total.toFixed(2)} EUR</p><p>Im Anhang findest du deinen Zahlungsbeleg mit der Bestelluebersicht als PDF.</p><p>Sportliche Gruesse<br>TH SPORTWELT</p></div>`;
+  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${apiKey}`,"Content-Type":"application/json","Idempotency-Key":`th-sportwelt-order-${orderNumber}`},body:JSON.stringify({from,to:[email],subject:`Bestellbestaetigung ${orderNumber} - TH SPORTWELT`,html,attachments:[{filename:`Zahlungsbeleg-${orderNumber}.pdf`,content:pdf}]})});
   if(!response.ok){console.error("Order confirmation email failed",response.status,await response.text().catch(()=>""));return false;}
-  await stripe(secretKey,"POST",\`/payment_intents/\${encodeURIComponent(paymentIntentId)}\`,{"metadata[confirmation_email_sent]":"true"});
+  await stripe(secretKey,"POST",`/payment_intents/${encodeURIComponent(paymentIntentId)}`,{"metadata[confirmation_email_sent]":"true"});
   return true;
 }
 
@@ -286,7 +286,7 @@ async function handleCharge(req: Request, context: Context) {
         "metadata[customer_zip]": String(customer.zip || "").slice(0, 30),
         "metadata[customer_city]": String(customer.city || "").slice(0, 100),
         "metadata[order_item_count]": String(orderItems.length),
-        ...Object.fromEntries(orderItems.map((item, index) => [\`metadata[order_item_\${index}]\`, JSON.stringify(item).slice(0, 500)])),
+        ...Object.fromEntries(orderItems.map((item, index) => [`metadata[order_item_${index}]`, JSON.stringify(item).slice(0, 500)])),
         ...(typeof customer.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)
           ? { receipt_email: customer.email.slice(0, 200) }
           : {})
