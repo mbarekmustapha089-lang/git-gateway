@@ -89,6 +89,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             colorHex={fabricColorHex}
             src={product.image}
             colorMask={product.colorMask}
+            protectMask={product.protectMask}
             alt={displayName}
             className="product-image p-2.5 bg-white"
             referrerPolicy="no-referrer"
