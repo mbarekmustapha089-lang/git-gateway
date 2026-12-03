@@ -21,6 +21,8 @@ collections:
       - { label: "Price", name: "price", widget: "number", value_type: "float", min: 0 }
       - { label: "Brand / Marke", name: "brand", widget: "select", options: ["Nike", "adidas", "Puma", "Craft", "Joma", "Jako", "Erima", "Derbystar", "Uhlsport", "Sportwelt"], required: false }
       - { label: "Image", name: "image", widget: "image" }
+      - { label: "Available colours (JSON)", name: "colorsJson", widget: "text", required: false, hint: "Optional JSON array of colour objects, each with name and hex. Leave empty for the standard colours." }
+      - { label: "Real product images by colour (JSON)", name: "colorImagesJson", widget: "text", required: false, hint: "Optional JSON object. Use lowercase colour names as keys and exact image URLs as values. When a matching image exists, it is shown instead of artificial recolouring." }
       - { label: "Fabric recolour mask (white = recolour, black = keep original)", name: "colorMask", widget: "image", required: false, hint: "Optional aligned mask for this product image. Use the same image dimensions. White marks fabric; black protects the background, logos, text and details." }
       - { label: "Detail protection mask (white = preserve original)", name: "protectMask", widget: "image", required: false, hint: "Optional aligned mask. White protects logos, sponsor text, stripes, stitching and trims. Black allows recolouring. Use the same dimensions as the product image." }
       - { label: "Description", name: "description", widget: "text" }
