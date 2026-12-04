@@ -1,6 +1,14 @@
 backend:
   name: git-gateway
   branch: main
+  # Save CMS changes to GitHub without starting a Netlify deploy each time.
+  # Publish a batch manually from Netlify when the products are ready.
+  commit_messages:
+    create: "[skip netlify] Add {{collection}} {{slug}}"
+    update: "[skip netlify] Update {{collection}} {{slug}}"
+    delete: "[skip netlify] Delete {{collection}} {{slug}}"
+    uploadMedia: "[skip netlify] Upload {{path}}"
+    deleteMedia: "[skip netlify] Delete media {{path}}"
 
 # Media files stored in the repository
 media_folder: "public/images/uploads"
