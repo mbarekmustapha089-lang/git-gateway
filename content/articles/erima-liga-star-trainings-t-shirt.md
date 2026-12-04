@@ -1,8 +1,8 @@
 ---
-title: erima Liga Star Trainings T-Shirt
-price: 22.9
-brand: Erima
-image: /images/uploads/erima-liga-star-trainings-t-shirt-herren-slate-grey-schwarz-s.webp
-description: Erima Liga Star Trainings T-Shirt
+title: Adidas Stripid Trikot
+price: 23.9
+brand: adidas
+image: /images/uploads/iw2131-adidas-striped-24-jsyy.webp
+description: Adidas Stripid Trikot
 ---
-# Erima Liga Star Trainings T-Shirt
+**Adidas Stripid Trikot**
