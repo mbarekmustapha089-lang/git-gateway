@@ -870,10 +870,6 @@ export const DtfLogoTransferSection: React.FC<DtfLogoTransferSectionProps> = ({
                 <span>{t.addToCart} ({pricing.subtotal.toFixed(2).replace('.', ',')} €)</span>
               </button>
 
-              <div className="text-center text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Kostenloser Dateicheck &amp; DHL Expressversand in 1-2 Werktagen</span>
-              </div>
             </div>
 
             {/* Quick Heat Press Guide Card */}
