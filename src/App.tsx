@@ -23,20 +23,12 @@ import { Footer } from './components/Footer';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
-import { LogoModal } from './components/LogoModal';
 import { WishlistModal } from './components/WishlistModal';
 import { WhatsAppButton } from './components/WhatsAppButton';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('de');
-  const [theme, setTheme] = useState<AppTheme>(() => {
-    try {
-      const saved = localStorage.getItem('sportwelt_theme');
-      return (saved === 'bright' || saved === 'dark') ? (saved as AppTheme) : 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
+  const theme: AppTheme = 'bright';
 
   const [products, setProducts] = useState<Product[]>(() => {
     try {
@@ -58,33 +50,10 @@ export default function App() {
   const dealProduct = products.find(p => p.isDealOfDay) || products.find(p => (p.discountPercentage || 0) > 0);
   const [activeCategory, setActiveCategory] = useState<ProductCategory>('all');
   const [selectedBrand, setSelectedBrand] = useState<BrandName | 'all'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  
-  // Custom logo for user store
-  const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(null);
-
-  // Modals state
+  const [searchQuery, setSearchQuery] = useState('');// Modals state
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
-  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-
-  // Toggle bright/dark theme
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'bright' : 'dark'));
-  };
-
-  // Persist theme
-  useEffect(() => {
-    try {
-      localStorage.setItem('sportwelt_theme', theme);
-    } catch (e) {
-      console.error(e);
-    }
-  }, [theme]);
-
-  // Cart state with localStorage
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);const [isWishlistOpen, setIsWishlistOpen] = useState(false);// Cart state with localStorage
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem('sportwelt_cart');
@@ -126,28 +95,7 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-  }, [wishlist]);
-
-  // Persist custom logo
-  useEffect(() => {
-    try {
-      const savedLogo = localStorage.getItem('sportwelt_custom_logo');
-      if (savedLogo) setCustomLogoUrl(savedLogo);
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
-  const handleSaveLogo = (url: string | null) => {
-    setCustomLogoUrl(url);
-    if (url) {
-      localStorage.setItem('sportwelt_custom_logo', url);
-    } else {
-      localStorage.removeItem('sportwelt_custom_logo');
-    }
-  };
-
-  // Add standard product to cart
+  }, [wishlist]);  // Add standard product to cart
   const handleAddToCart = (
     product: Product,
     size: string,
@@ -299,15 +247,12 @@ export default function App() {
       <Navbar
         lang={lang}
         theme={theme}
-        onToggleTheme={toggleTheme}
         onLanguageChange={setLang}
         cartCount={cartCount}
         cartTotal={cartTotal}
         onOpenCart={() => setIsCartOpen(true)}
         wishlistCount={wishlist.length}
         onOpenWishlist={() => setIsWishlistOpen(true)}
-        onOpenLogoModal={() => setIsLogoModalOpen(true)}
-        customLogoUrl={customLogoUrl}
         activeCategory={activeCategory}
         onSelectCategory={(cat) => {
           setActiveCategory(cat);
@@ -397,7 +342,7 @@ export default function App() {
       </main>
 
       {/* 8. Footer */}
-      <Footer lang={lang} theme={theme} onOpenLogoModal={() => setIsLogoModalOpen(true)} />
+      <Footer lang={lang} theme={theme} />
 
       {/* --- MODALS & DRAWERS --- */}
       
