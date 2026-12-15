@@ -114,7 +114,7 @@ export function loadCmsArticles(): Product[] {
         if (!description) description = body;
       }
 
-      const normalizedProductType = `${title} `${subcategory}`.toLowerCase();
+      const normalizedProductType = `${title} ${subcategory}`.toLowerCase();
       const isBallProduct = category.toLowerCase() === 'balls';
       const isNoSizeProduct = category.toLowerCase() === 'handschoe' || /tasche|bag|glove|handschuh/.test(normalizedProductType);
 
