@@ -148,7 +148,7 @@ export function loadCmsArticles(): Product[] {
         badge,
         isFeatured,
         isDealOfDay,
-        sizes: isAccessory || isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : normalizedCategory === 'balls' ? ['3', '4', '5'] : Array.from(new Set([...sizes, ...KINDER_GROESSEN])),
+        sizes: isAccessory || isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : isBallProduct ? ['3', '4', '5'] : Array.from(new Set([...sizes, ...KINDER_GROESSEN])),
         colors: isBallProduct ? [] : slug.includes('jako-striker-rucksack') ? BAG_COLORS : slug.includes('craft-team-handschuhe') ? BLACK_ONLY : (productColors || STANDARD_COLORS),
         inStock,
         features: ['Offizieller Sportwelt Artikel', 'Schnelle Lieferung', 'Hochwertige Vereinsqualität'],
@@ -176,7 +176,7 @@ export function loadCmsArticles(): Product[] {
           const isBallProduct = normalizedCategory === 'balls' || /ballset|fußball|fussball|trainingsball/.test(normalizedProductType);
           return {
             ...product,
-            sizes: isAccessory || isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : normalizedCategory === 'balls' ? ['3', '4', '5'] : Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])),
+            sizes: isAccessory || isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : isBallProduct ? ['3', '4', '5'] : Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])),
             colors: isBallProduct ? [] : (String(product.id || '').includes('jako-striker-rucksack') ? BAG_COLORS : String(product.id || '').includes('craft-team-handschuhe') ? BLACK_ONLY : product.colors)
           };
         }));
