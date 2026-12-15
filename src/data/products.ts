@@ -114,6 +114,10 @@ export function loadCmsArticles(): Product[] {
         if (!description) description = body;
       }
 
+      const normalizedProductType = `${title} `${subcategory}`.toLowerCase();
+      const isBallProduct = category.toLowerCase() === 'balls';
+      const isNoSizeProduct = category.toLowerCase() === 'handschoe' || /tasche|bag|glove|handschuh/.test(normalizedProductType);
+
       products.push({
         id: slug,
         name: title,
@@ -135,8 +139,8 @@ export function loadCmsArticles(): Product[] {
         badge,
         isFeatured,
         isDealOfDay,
-        sizes: Array.from(new Set([...sizes, ...KINDER_GROESSEN])),
-        colors: productColors || STANDARD_COLORS,
+        sizes: isNoSizeProduct ? [] : Array.from(new Set([...sizes, ...KINDER_GROESSEN])),
+        colors: isBallProduct ? [] : (productColors || STANDARD_COLORS),
         inStock,
         features: ['Offizieller Sportwelt Artikel', 'Schnelle Lieferung', 'Hochwertige Vereinsqualität'],
         germanFeatures: ['Offizieller Sportwelt Artikel', 'Schnelle Lieferung', 'Hochwertige Vereinsqualität']
@@ -152,7 +156,16 @@ export function loadCmsArticles(): Product[] {
     if (local) {
       const parsed = JSON.parse(local);
       if (Array.isArray(parsed)) {
-        products.push(...parsed.map((product: Product) => ({ ...product, sizes: Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])) })));
+        products.push(...parsed.map((product: Product) => {
+          const normalizedProductType = `${product.name || ''} ${product.germanName || ''} ${product.subcategory || ''}`.toLowerCase();
+          const isBallProduct = product.category === 'balls';
+          const isNoSizeProduct = product.category === 'handschoe' || /tasche|bag|glove|handschuh/.test(normalizedProductType);
+          return {
+            ...product,
+            sizes: isNoSizeProduct ? [] : Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])),
+            colors: isBallProduct ? [] : product.colors
+          };
+        }));
       }
     }
   } catch {}
