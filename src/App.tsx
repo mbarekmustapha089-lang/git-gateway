@@ -50,10 +50,15 @@ export default function App() {
   const dealProduct = products.find(p => p.isDealOfDay) || products.find(p => (p.discountPercentage || 0) > 0);
   const [activeCategory, setActiveCategory] = useState<ProductCategory>('all');
   const [selectedBrand, setSelectedBrand] = useState<BrandName | 'all'>('all');
-  const [searchQuery, setSearchQuery] = useState('');// Modals state
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Modals state
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);const [isWishlistOpen, setIsWishlistOpen] = useState(false);// Cart state with localStorage
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+
+  // Cart state with localStorage
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem('sportwelt_cart');
@@ -95,7 +100,9 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-  }, [wishlist]);  // Add standard product to cart
+  }, [wishlist]);
+
+  // Add standard product to cart
   const handleAddToCart = (
     product: Product,
     size: string,
