@@ -21,11 +21,11 @@ import {
 import { Language, ProductCategory, AppTheme } from '../types';
 import { translations } from '../data/translations';
 import { BrandLogo } from './BrandLogo';
-import { WhatsAppButton } from './WhatsAppButton';
 
 interface NavbarProps {
   lang: Language;
   onLanguageChange: (lang: Language) => void;
+  theme?: AppTheme;
   cartCount: number;
   cartTotal: number;
   onOpenCart: () => void;
@@ -44,6 +44,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   lang,
   onLanguageChange,
+  theme = 'bright',
   cartCount,
   cartTotal,
   onOpenCart,
