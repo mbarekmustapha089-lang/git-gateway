@@ -82,10 +82,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <MapPin className="w-3.5 h-3.5 text-red-400" />
               <span>Happinger Str. 77, 83026 Rosenheim</span>
             </div>
-            <span className="text-slate-700 hidden xl:inline">•</span>
-            <div className="hidden xl:flex items-center gap-1.5 text-emerald-300 font-semibold">
-              <span>💶 Kauf auf Rechnung für Vereine</span>
-            </div>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
