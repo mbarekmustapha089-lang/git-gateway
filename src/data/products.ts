@@ -179,7 +179,7 @@ export function loadCmsArticles(): Product[] {
           return {
             ...product,
             sizes: isAccessory || isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : isErimaBallSet ? ['3', '4', '5'] : Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])),
-            colors: isBallProduct ? [] : product.colors
+            colors: isBallProduct ? [] : (String(product.id || '').includes('jako-striker-rucksack') ? BAG_COLORS : String(product.id || '').includes('craft-team-handschuhe') ? BLACK_ONLY : product.colors)
           };
         }));
       }
