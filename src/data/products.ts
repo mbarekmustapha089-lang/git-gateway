@@ -117,12 +117,16 @@ export function loadCmsArticles(): Product[] {
       }
 
       const normalizedProductType = `${title} ${subcategory}`.toLowerCase();
+      const normalizedCategory = category.toLowerCase();
+      // Category-wide size defaults: accessories and gloves have no size selector;
+      // sock/stutzen products use numeric sizes 1–5. Erima ball sets use 3–5.
       const isBag = /tasche|rucksack|bag/.test(normalizedProductType);
-      const isGlove = category.toLowerCase() === 'handschoe' || /handschuh|glove/.test(normalizedProductType);
-      const isHat = slug.includes('craft-pro-control-mütze') || slug.includes('craft-pro-control-muetze');
-      const isStutzen = /stutzen|sleeve/.test(slug);
-      const isBallProduct = category.toLowerCase() === 'balls' || /ballset|fußball|fussball|trainingsball/.test(normalizedProductType);
-      const isErimaBallSet = /ballset.*erima|erima.*ballset/.test(normalizedProductType);
+      const isGlove = normalizedCategory === 'handschoe' || /handschuh|glove/.test(normalizedProductType);
+      const isHat = /mütze|muetze|beanie|hat/.test(normalizedProductType);
+      const isAccessory = normalizedCategory === 'accessories';
+      const isStutzen = normalizedCategory === 'socks' || /stutzen|sleeve/.test(normalizedProductType);
+      const isBallProduct = normalizedCategory === 'balls' || /ballset|fußball|fussball|trainingsball/.test(normalizedProductType);
+      const isErimaBallSet = normalizedCategory === 'balls' && brand === 'Erima' && /ballset/.test(normalizedProductType);
 
       products.push({
         id: slug,
@@ -145,7 +149,7 @@ export function loadCmsArticles(): Product[] {
         badge,
         isFeatured,
         isDealOfDay,
-        sizes: isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : isErimaBallSet ? ['3', '4', '5'] : Array.from(new Set([...sizes, ...KINDER_GROESSEN])),
+        sizes: isAccessory || isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : isErimaBallSet ? ['3', '4', '5'] : Array.from(new Set([...sizes, ...KINDER_GROESSEN])),
         colors: isBallProduct ? [] : slug.includes('jako-striker-rucksack') ? BAG_COLORS : slug.includes('craft-team-handschuhe') ? BLACK_ONLY : (productColors || STANDARD_COLORS),
         inStock,
         features: ['Offizieller Sportwelt Artikel', 'Schnelle Lieferung', 'Hochwertige Vereinsqualität'],
@@ -164,15 +168,17 @@ export function loadCmsArticles(): Product[] {
       if (Array.isArray(parsed)) {
         products.push(...parsed.map((product: Product) => {
           const normalizedProductType = `${product.name || ''} ${product.germanName || ''} ${product.subcategory || ''}`.toLowerCase();
+          const normalizedCategory = String(product.category || '').toLowerCase();
           const isBag = /tasche|rucksack|bag/.test(normalizedProductType);
-          const isGlove = product.category === 'handschoe' || /handschuh|glove/.test(normalizedProductType);
-          const isHat = (product.id || '').includes('craft-pro-control-mütze') || (product.id || '').includes('craft-pro-control-muetze');
-          const isStutzen = /stutzen|sleeve/.test(product.id || '');
-          const isBallProduct = product.category === 'balls' || /ballset|fußball|fussball|trainingsball/.test(normalizedProductType);
-          const isErimaBallSet = /ballset.*erima|erima.*ballset/.test(normalizedProductType);
+          const isGlove = normalizedCategory === 'handschoe' || /handschuh|glove/.test(normalizedProductType);
+          const isHat = /mütze|muetze|beanie|hat/.test(normalizedProductType);
+          const isAccessory = normalizedCategory === 'accessories';
+          const isStutzen = normalizedCategory === 'socks' || /stutzen|sleeve/.test(normalizedProductType);
+          const isBallProduct = normalizedCategory === 'balls' || /ballset|fußball|fussball|trainingsball/.test(normalizedProductType);
+          const isErimaBallSet = normalizedCategory === 'balls' && product.brand === 'Erima' && /ballset/.test(normalizedProductType);
           return {
             ...product,
-            sizes: isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : isErimaBallSet ? ['3', '4', '5'] : Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])),
+            sizes: isAccessory || isBag || isGlove || isHat ? [] : isStutzen ? ['1', '2', '3', '4', '5'] : isErimaBallSet ? ['3', '4', '5'] : Array.from(new Set([...(product.sizes || []), ...KINDER_GROESSEN])),
             colors: isBallProduct ? [] : product.colors
           };
         }));
