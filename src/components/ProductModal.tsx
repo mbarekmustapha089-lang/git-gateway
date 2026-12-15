@@ -272,6 +272,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               </div>
 
               {/* Size Selector */}
+              {product.sizes.length > 0 && (
               <div className="mb-6">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
                   <span>{lang === 'de' ? 'Größe wählen (EU / International):' : 'Select Size:'}</span>
@@ -298,6 +299,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   </div>
                 )}
               </div>
+              )}
             </div>
 
             {/* Bottom Actions */}
