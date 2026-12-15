@@ -104,7 +104,7 @@ export default function App() {
   ) => {
     setCart(prev => {
       const colorSuffix = options?.colorName ? ` (${options.colorName.split(' / ')[0]})` : '';
-      const finalSize = `${size || product.sizes[0] || 'M'}${colorSuffix}`;
+      const finalSize = `${size || product.sizes[0] || (product.sizes.length > 0 ? 'M' : 'Ohne Größe')}${colorSuffix}`;
 
       const existingIndex = prev.findIndex(
         item => !item.isCustomKit && item.productId === product.id && item.size === finalSize
