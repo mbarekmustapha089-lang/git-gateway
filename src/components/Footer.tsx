@@ -8,10 +8,9 @@ import { PaymentSettingsModal } from './PaymentSettingsModal';
 interface FooterProps {
   lang: Language;
   theme?: AppTheme;
-  onOpenLogoModal: () => void;
-}
+  }
 
-export const Footer: React.FC<FooterProps> = ({ lang, theme = 'dark', onOpenLogoModal }) => {
+export const Footer: React.FC<FooterProps> = ({ lang, theme = 'bright' }) => {
   const t = translations[lang].footer;
   const isBright = theme === 'bright';
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -94,12 +93,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, theme = 'dark', onOpenLogo
           <p className={`text-xs leading-relaxed ${isBright ? 'text-slate-600' : 'text-slate-400'}`}>
             {t.aboutText}
           </p>
-          <button
-            onClick={onOpenLogoModal}
-            className="text-[11px] text-emerald-600 hover:underline font-bold block"
-          >
-            → Eigenes Logo anpassen / austauschen
-          </button>
+          
         </div>
 
         {/* Categories */}
