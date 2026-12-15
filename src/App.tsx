@@ -387,13 +387,7 @@ export default function App() {
       />
 
       {/* Logo Customizer Modal */}
-      <LogoModal
-        isOpen={isLogoModalOpen}
-        onClose={() => setIsLogoModalOpen(false)}
-        currentLogoUrl={customLogoUrl}
-        onSaveLogo={handleSaveLogo}
-        lang={lang}
-      />
+      
 
       {/* Wishlist Modal */}
       <WishlistModal
