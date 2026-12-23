@@ -254,6 +254,10 @@ export default function App() {
   const cartCount = (cart || []).reduce((acc, item) => acc + (item?.quantity || 0), 0);
   const cartTotal = (cart || []).reduce((acc, item) => acc + (item?.totalPrice || 0), 0);
 
+  if (currentLegalPage) {
+    return <LegalPage type={currentLegalPage} />;
+  }
+
   return (
     <div className={`min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-500 ${
       theme === 'bright' ? 'bg-slate-50 text-slate-900' : 'bg-slate-950 text-slate-100'
