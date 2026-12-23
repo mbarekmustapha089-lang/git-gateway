@@ -42,9 +42,6 @@ export const LegalPage: React.FC<{ type: LegalPageType }> = ({ type }) => {
             <p>Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS-Plattform) bereit. Die OS-Plattform wurde zum 20. Juli 2025 eingestellt.</p>
             <p>Wir sind weder verpflichtet noch bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
           </Section>
-          <Section title="Hinweis zum Handelsregister">
-            <p>Es werden derzeit keine Handelsregisterangaben veröffentlicht, da eine Eintragung und eine Registernummer nicht verlässlich bestätigt wurden.</p>
-          </Section>
         </>}
 
         {type === 'datenschutz' && <>
