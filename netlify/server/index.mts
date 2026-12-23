@@ -97,7 +97,12 @@ async function verifyPaymentIntent(secretKey: string, paymentIntentId: string, e
     "expand[]": "latest_charge",
   });
 
-  // Bind verification to the order created by this checkout; never accept an unrelated PaymentIntent.\n  if (expectedOrderNumber && pi.metadata?.order_number !== expectedOrderNumber) {\n    return { state: "rejected" as const, reason: "order_mismatch" };\n  }\n\n  if (pi.status === "requires_action" && pi.next_action) {
+  // Bind verification to the order created by this checkout; never accept an unrelated PaymentIntent.
+  if (expectedOrderNumber && pi.metadata?.order_number !== expectedOrderNumber) {
+    return { state: "rejected" as const, reason: "order_mismatch" };
+  }
+
+  if (pi.status === "requires_action" && pi.next_action) {
     return { state: "requires_action" as const, clientSecret: pi.client_secret as string, paymentIntentId: pi.id };
   }
   if (pi.status !== "succeeded") {
@@ -140,21 +145,37 @@ function createReceiptPdf(lines: string[]) {
   const commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
   for (const line of lines.slice(0, 48)) commands.push(`(${pdfText(line)}) Tj`, "T*");
   commands.push("ET");
-  const stream = commands.join("\n");
+  const stream = commands.join("
+");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
+    `<< /Length ${stream.length} >>
+stream
+${stream}
+endstream`
   ];
-  let pdf = "%PDF-1.4\n";
+  let pdf = "%PDF-1.4
+";
   const offsets = [0];
-  objects.forEach((obj, index) => { offsets.push(pdf.length); pdf += `${index + 1} 0 obj\n${obj}\nendobj\n`; });
+  objects.forEach((obj, index) => { offsets.push(pdf.length); pdf += `${index + 1} 0 obj
+${obj}
+endobj
+`; });
   const xref = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  pdf += `xref
+0 ${objects.length + 1}
+0000000000 65535 f 
+`;
+  for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, "0")} 00000 n 
+`;
+  pdf += `trailer
+<< /Size ${objects.length + 1} /Root 1 0 R >>
+startxref
+${xref}
+%%EOF`;
   return btoa(pdf);
 }
 
@@ -246,7 +267,10 @@ async function handleCharge(req: Request, context: Context) {
 
   // The charged amount must be a positive whole-cent value that matches the cart items
   // (optionally plus the regular 4,95 € shipping fee).
-  if (items.length < 1 || items.length > 30 || items.some((i) => !Number.isFinite(Number(i?.totalPrice)) || Number(i.totalPrice) <= 0 || !Number.isInteger(Number(i?.quantity)) || Number(i.quantity) < 1 || Number(i.quantity) > 999)) {\n    return rejected("invalid_items", 400);\n  }\n  const itemsCents = Math.round(items.reduce((s, i) => s + Number(i.totalPrice), 0) * 100);
+  if (items.length < 1 || items.length > 30 || items.some((i) => !Number.isFinite(Number(i?.totalPrice)) || Number(i.totalPrice) <= 0 || !Number.isInteger(Number(i?.quantity)) || Number(i.quantity) < 1 || Number(i.quantity) > 999)) {
+    return rejected("invalid_items", 400);
+  }
+  const itemsCents = Math.round(items.reduce((s, i) => s + Number(i.totalPrice), 0) * 100);
   const validTotals = [itemsCents, itemsCents + 495];
   if (!Number.isInteger(amount) || amount < 50 || amount > MAX_AMOUNT_CENTS || !validTotals.includes(amount)) {
     return rejected("invalid_amount", 400);
@@ -313,7 +337,9 @@ async function handleVerify(req: Request, context: Context) {
   if (!/^pi_[A-Za-z0-9]+$/.test(paymentIntentId)) return rejected("invalid_request", 400);
 
   try {
-    const orderNumber = typeof body?.orderNumber === "string" ? body.orderNumber : "";\n    if (!/^SW-DE-\\d{6}$/.test(orderNumber)) return rejected("invalid_request", 400);\n    const result = await verifyPaymentIntent(keys.secretKey, paymentIntentId, orderNumber);
+    const orderNumber = typeof body?.orderNumber === "string" ? body.orderNumber : "";
+    if (!/^SW-DE-\\d{6}$/.test(orderNumber)) return rejected("invalid_request", 400);
+    const result = await verifyPaymentIntent(keys.secretKey, paymentIntentId, orderNumber);
     // After 3D Secure the payment must be final; anything still pending is not paid.
     if (result.state === "requires_action") return rejected("authentication_failed");
     const emailSent = result.state === 'succeeded' ? await sendOrderReceipt(keys.secretKey, paymentIntentId).catch((error) => { console.error('Order receipt email error', error); return false; }) : false;
