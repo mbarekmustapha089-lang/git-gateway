@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://thsportwelt.de/</loc>
-  </url>
+  <url><loc>https://thsportwelt.de/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://thsportwelt.de/fussballtrikots-gestalten/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://thsportwelt.de/vereinsbekleidung-bedrucken/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
