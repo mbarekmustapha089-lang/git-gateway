@@ -54,7 +54,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, theme = 'bright' }) => {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               </div>
               <div className={`text-[11px] ${isBright ? 'text-slate-500' : 'text-slate-500'}`}>
-                Kreditkarten (Visa / Mastercard / Amex) • 256-Bit SSL
+                Kreditkarten (Visa / Mastercard) • 256-Bit SSL
               </div>
             </div>
           </div>
@@ -78,8 +78,8 @@ export const Footer: React.FC<FooterProps> = ({ lang, theme = 'bright' }) => {
               <RotateCcw className="w-5 h-5" />
             </div>
             <div>
-              <div className={`font-bold text-xs ${isBright ? 'text-slate-900' : 'text-white'}`}>30 Tage Rückgaberecht</div>
-              <div className={`text-[11px] ${isBright ? 'text-slate-500' : 'text-slate-500'}`}>Kostenlose Retoure für Standardware</div>
+              <div className={`font-bold text-xs ${isBright ? 'text-slate-900' : 'text-white'}`}>14 Tage Widerrufsrecht</div>
+              <div className={`text-[11px] ${isBright ? 'text-slate-500' : 'text-slate-500'}`}>Gesetzliches Widerrufsrecht für Verbraucher</div>
             </div>
           </div>
         </div>
@@ -182,11 +182,11 @@ export const Footer: React.FC<FooterProps> = ({ lang, theme = 'bright' }) => {
               <span>Kreditkarten-Gateway: 256-Bit SSL Gesichert</span>
             </button>
           </div>
-          <div className="flex gap-4">
-            <span className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} cursor-pointer`}>Impressum</span>
-            <span className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} cursor-pointer`}>Datenschutz</span>
-            <span className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} cursor-pointer`}>AGB</span>
-            <span className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} cursor-pointer`}>Widerrufsbelehrung</span>
+          <div className="flex flex-wrap justify-center gap-4">
+            <a href="/impressum" className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} transition`}>Impressum</a>
+            <a href="/datenschutz" className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} transition`}>Datenschutz</a>
+            <a href="/agb" className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} transition`}>AGB</a>
+            <a href="/widerruf" className={`${isBright ? 'hover:text-slate-800' : 'hover:text-slate-400'} transition`}>Widerrufsbelehrung</a>
           </div>
         </div>
       </div>
