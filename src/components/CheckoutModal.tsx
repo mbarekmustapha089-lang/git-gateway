@@ -332,7 +332,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       {lang === 'de' ? 'Sportwelt Express-Kasse' : 'Sportwelt Checkout'}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      {lang === 'de' ? 'Lieferung innerhalb Deutschlands (3-6 Werktage via DHL)' : 'Shipping within Germany (3-6 days via DHL)'}
+                      {lang === 'de' ? 'Standardartikel: 4–8 Werktage · individuell bedruckte Artikel: 14–21 Werktage' : 'Standard items: 4–8 business days · custom printed items: 14–21 business days'}
                     </p>
                   </div>
                 </div>
@@ -431,7 +431,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      Telefonnummer (für DHL Sendungsverfolgung)
+                      Telefonnummer (optional)
                     </label>
                     <input
                       type="tel"
