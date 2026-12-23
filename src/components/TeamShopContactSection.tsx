@@ -165,7 +165,7 @@ export const TeamShopContactSection: React.FC<TeamShopContactSectionProps> = ({ 
 
                 {/* Email Direct Button */}
                 <a
-                  href="mailto:th-sportwelt@outlook.de?subject=Anfrage%20f%C3%BCr%20einen%20gesch%C3%BCtzten%20Vereinsshop&body=Hallo%20TH%20Sportwelt%20Team%2C%0A%0Awir%20interessieren%20uns%20f%C3%BCr%20einen%20eigenen%20gesch%C3%BCtzten%20Vereinsshop%20f%C3%BCr%20unseren%20Verein.%0A%0AVereinsname%3A%20%0AAnsprechpartner%3A%20%0ATelefonnummer%3A%20%0A%0AViele%20Gr%C3%BC%C3%9Fe"
+                  href="mailto:info@thsportwelt.de?subject=Anfrage%20f%C3%BCr%20einen%20gesch%C3%BCtzten%20Vereinsshop&body=Hallo%20TH%20Sportwelt%20Team%2C%0A%0Awir%20interessieren%20uns%20f%C3%BCr%20einen%20eigenen%20gesch%C3%BCtzten%20Vereinsshop%20f%C3%BCr%20unseren%20Verein.%0A%0AVereinsname%3A%20%0AAnsprechpartner%3A%20%0ATelefonnummer%3A%20%0A%0AViele%20Gr%C3%BC%C3%9Fe"
                   className="flex items-center gap-3.5 p-4 rounded-2xl bg-gradient-to-r from-blue-900 to-slate-900 text-white font-bold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all group border border-blue-800/50"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30">
@@ -176,7 +176,7 @@ export const TeamShopContactSection: React.FC<TeamShopContactSectionProps> = ({ 
                       {lang === 'de' ? 'E-Mail Anfrage' : 'Email Inquiry'}
                     </span>
                     <span className="text-sm font-extrabold tracking-wide truncate">
-                      th-sportwelt@outlook.de
+                      info@thsportwelt.de
                     </span>
                   </div>
                 </a>
