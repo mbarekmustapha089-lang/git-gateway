@@ -145,8 +145,7 @@ function createReceiptPdf(lines: string[]) {
   const commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
   for (const line of lines.slice(0, 48)) commands.push(`(${pdfText(line)}) Tj`, "T*");
   commands.push("ET");
-  const stream = commands.join("
-");
+  const stream = commands.join("\n");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
