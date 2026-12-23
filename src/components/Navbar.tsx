@@ -107,12 +107,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
 
             <a
-              href="mailto:th-sportwelt@outlook.de"
+              href="mailto:info@thsportwelt.de"
               className="hidden xl:flex items-center gap-1.5 text-slate-300 hover:text-emerald-400 font-medium transition text-[11px]"
               title="E-Mail Kundenservice"
             >
               <Mail className="w-3.5 h-3.5 text-emerald-400" />
-              <span>th-sportwelt@outlook.de</span>
+              <span>info@thsportwelt.de</span>
             </a>
 
             
@@ -635,7 +635,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Anrufen / WhatsApp</span>
               </a>
               <a
-                href="mailto:th-sportwelt@outlook.de"
+                href="mailto:info@thsportwelt.de"
                 className="flex-1 py-2 px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-1.5 hover:bg-slate-100"
               >
                 <Mail className="w-3.5 h-3.5 text-emerald-600" />
