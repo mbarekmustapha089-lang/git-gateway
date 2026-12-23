@@ -161,8 +161,8 @@ export const Footer: React.FC<FooterProps> = ({ lang, theme = 'dark', onOpenLogo
             </div>
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-emerald-600 shrink-0" />
-              <a href="mailto:th-sportwelt@outlook.de" className="hover:text-emerald-600 transition font-medium">
-                th-sportwelt@outlook.de
+              <a href="mailto:info@thsportwelt.de" className="hover:text-emerald-600 transition font-medium">
+                info@thsportwelt.de
               </a>
             </div>
             <div className={`text-[11px] pt-1 ${isBright ? 'text-slate-500' : 'text-slate-500'}`}>
