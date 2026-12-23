@@ -170,7 +170,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, theme = 'bright' }) => {
       <div className={`border-t py-6 text-center text-[11px] ${isBright ? 'border-slate-200 text-slate-500' : 'border-slate-900 text-slate-600'}`}>
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span>© {new Date().getFullYear()} SPORTWELT GmbH. Alle Rechte vorbehalten.</span>
+            <span>© {new Date().getFullYear()} SPORTWELT. Alle Rechte vorbehalten.</span>
             <span className="hidden sm:inline">•</span>
             <button
               type="button"
