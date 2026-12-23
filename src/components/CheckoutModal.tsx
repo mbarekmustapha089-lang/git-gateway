@@ -149,7 +149,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const subtotal = checkoutItems.reduce((sum, item) => sum + (item.totalPrice || 0), 0);
   const shipping = subtotal === 0 ? 0 : form.country === 'DE' ? (subtotal >= 50 ? 0 : 4.95) : 9.90;
   const calculatedTotal = subtotal + shipping;
-  const total = typeof propTotal === 'number' && propTotal > 0 ? propTotal : calculatedTotal;
+  // Always recalculate from the selected destination so EU shipping cannot be bypassed by a stale parent total.
+  const total = calculatedTotal;
 
   // Card brand label (only Visa and Mastercard are accepted)
   const brandLabel = cardBrand === 'visa' ? 'Visa' : cardBrand === 'mastercard' ? 'Mastercard' : 'Kreditkarte';
