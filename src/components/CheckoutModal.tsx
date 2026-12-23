@@ -163,6 +163,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         payments_unavailable: 'Die Kartenzahlung ist momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
         invalid_request: 'Die Zahlungsdaten konnten nicht verarbeitet werden. Bitte laden Sie die Seite neu.',
         invalid_amount: 'Der Bestellbetrag stimmt nicht mit dem Warenkorb überein. Bitte laden Sie die Seite neu.',
+        invalid_items: 'Der Warenkorb enthält ungültige Artikel. Bitte aktualisieren Sie die Seite.',
+        order_mismatch: 'Die Bestellung konnte nicht eindeutig zugeordnet werden. Bitte starten Sie den Bezahlvorgang erneut.',
         brand_not_allowed: 'Bitte verwenden Sie eine Visa- oder Mastercard.',
         expired_card: 'Ihre Karte ist abgelaufen. Bitte prüfen Sie das Ablaufdatum.',
         incorrect_cvc: 'Der Sicherheitscode (CVC) ist nicht korrekt. Bitte prüfen Sie Ihre Eingabe.',
@@ -255,7 +257,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           });
 
           // Ask our server for Stripe's final PaymentIntent status and reason.
-          const verification = await post('/api/payments/verify', { paymentIntentId });
+          const verification = await post('/api/payments/verify', { paymentIntentId, orderNumber: generatedOrder });
           if (verification?.ok === true && verification?.status === 'succeeded') {
             result = verification;
           } else {
