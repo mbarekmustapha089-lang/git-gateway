@@ -265,13 +265,16 @@ async function handleCharge(req: Request, context: Context) {
     return rejected("invalid_request", 400);
   }
 
-  // The charged amount must be a positive whole-cent value that matches the cart items
-  // (optionally plus the regular 4,95 € shipping fee).
+  // The charged amount must match the cart items plus the destination-specific shipping fee.
   if (items.length < 1 || items.length > 30 || items.some((i) => !Number.isFinite(Number(i?.totalPrice)) || Number(i.totalPrice) <= 0 || !Number.isInteger(Number(i?.quantity)) || Number(i.quantity) < 1 || Number(i.quantity) > 999)) {
     return rejected("invalid_items", 400);
   }
   const itemsCents = Math.round(items.reduce((s, i) => s + Number(i.totalPrice), 0) * 100);
-  const validTotals = [itemsCents, itemsCents + 495];
+  const country = typeof body?.customer?.country === "string" ? body.customer.country : "DE";
+  const euCountries = new Set(["DE", "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"]);
+  if (!euCountries.has(country)) return rejected("invalid_request", 400);
+  const shippingCents = country === "DE" ? (itemsCents >= 5000 ? 0 : 495) : 990;
+  const validTotals = [itemsCents + shippingCents];
   if (!Number.isInteger(amount) || amount < 50 || amount > MAX_AMOUNT_CENTS || !validTotals.includes(amount)) {
     return rejected("invalid_amount", 400);
   }
@@ -309,6 +312,7 @@ async function handleCharge(req: Request, context: Context) {
         "metadata[customer_street]": String(customer.street || "").slice(0, 200),
         "metadata[customer_zip]": String(customer.zip || "").slice(0, 30),
         "metadata[customer_city]": String(customer.city || "").slice(0, 100),
+        "metadata[customer_country]": country,
         "metadata[order_item_count]": String(orderItems.length),
         ...Object.fromEntries(orderItems.map((item, index) => [`metadata[order_item_${index}]`, JSON.stringify(item).slice(0, 500)])),
         ...(typeof customer.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)
@@ -318,7 +322,7 @@ async function handleCharge(req: Request, context: Context) {
       `charge-${orderNumber}-${paymentMethodId}`,
     );
 
-    const verified = await verifyPaymentIntent(keys.secretKey, pi.id);
+    const verified = await verifyPaymentIntent(keys.secretKey, pi.id, orderNumber);
     const emailSent = verified.state === 'succeeded' ? await sendOrderReceipt(keys.secretKey, pi.id).catch((error) => { console.error('Order receipt email error', error); return false; }) : false;
     return respond(verified, emailSent);
   } catch (e) {
