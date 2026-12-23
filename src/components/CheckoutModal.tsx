@@ -55,6 +55,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     street: '',
     zip: '',
     city: '',
+    country: 'DE',
     phone: '',
     cardHolder: '',
     notes: ''
@@ -146,7 +147,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const checkoutItems: CartItem[] = items || cart || [];
   const subtotal = checkoutItems.reduce((sum, item) => sum + (item.totalPrice || 0), 0);
-  const shipping = subtotal >= 50 || subtotal === 0 ? 0 : 4.95;
+  const shipping = subtotal === 0 ? 0 : form.country === 'DE' ? (subtotal >= 50 ? 0 : 4.95) : 9.90;
   const calculatedTotal = subtotal + shipping;
   const total = typeof propTotal === 'number' && propTotal > 0 ? propTotal : calculatedTotal;
 
@@ -207,7 +208,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           name: form.cardHolder.trim(),
           email: form.email || undefined,
           phone: form.phone || undefined,
-          address: { line1: form.street, postal_code: form.zip, city: form.city, country: 'DE' }
+          address: { line1: form.street, postal_code: form.zip, city: form.city, country: form.country }
         }
       });
       if (error) {
@@ -240,7 +241,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           quantity: i.quantity || 1,
           totalPrice: i.totalPrice || 0
         })),
-        customer: { email: form.email, name: `${form.firstName} ${form.lastName}`.trim(), street: form.street, zip: form.zip, city: form.city, phone: form.phone }
+        customer: { email: form.email, name: `${form.firstName} ${form.lastName}`.trim(), street: form.street, zip: form.zip, city: form.city, country: form.country, phone: form.phone }
       });
 
       // 3D Secure: let Stripe.js complete the issuer challenge, then verify the PaymentIntent on our server.
@@ -273,7 +274,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         }
 
         // The server remains the authority: only a succeeded PaymentIntent is accepted.
-        result = await post('/api/payments/verify', { paymentIntentId });
+        result = await post('/api/payments/verify', { paymentIntentId, orderNumber: generatedOrder });
       }
 
       // Only a provider-confirmed, server-verified payment counts as paid.
@@ -441,7 +442,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                 </div>
 
-                {/* Address in Germany */}
+                {/* Delivery address */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -473,7 +474,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Stadt / Ort in Deutschland *
+                    Stadt / Ort *
                   </label>
                   <input
                     type="text"
@@ -483,6 +484,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     placeholder="Dortmund"
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:ring-1 focus:ring-emerald-500"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lieferland *</label>
+                  <select required value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                    <option value="DE">Deutschland</option>
+                    <option value="AT">Österreich</option><option value="BE">Belgien</option><option value="BG">Bulgarien</option><option value="HR">Kroatien</option><option value="CY">Zypern</option><option value="CZ">Tschechien</option><option value="DK">Dänemark</option><option value="EE">Estland</option><option value="FI">Finnland</option><option value="FR">Frankreich</option><option value="GR">Griechenland</option><option value="HU">Ungarn</option><option value="IE">Irland</option><option value="IT">Italien</option><option value="LV">Lettland</option><option value="LT">Litauen</option><option value="LU">Luxemburg</option><option value="MT">Malta</option><option value="NL">Niederlande</option><option value="PL">Polen</option><option value="PT">Portugal</option><option value="RO">Rumänien</option><option value="SK">Slowakei</option><option value="SI">Slowenien</option><option value="ES">Spanien</option><option value="SE">Schweden</option>
+                  </select>
+                  <p className="text-[11px] text-slate-500 mt-1">Versand: Deutschland 4,95 € (ab 50 € kostenlos), übrige EU-Länder 9,90 €.</p>
                 </div>
 
                 {/* Payment Method - Exclusively Credit Card */}
