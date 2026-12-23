@@ -33,7 +33,7 @@ export const LegalPage: React.FC<{ type: LegalPageType }> = ({ type }) => {
           <Section title="Angaben gemäß § 5 DDG">
             <p><strong>Fatih Akmese</strong><br />TH SPORTWELT<br />Happinger Str. 77<br />83026 Rosenheim<br />Deutschland</p>
             <p>Telefon: +49 176 57940581<br />E-Mail: info@thsportwelt.de</p>
-            <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: DE463589359</p>
+            <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: DE463689359</p>
           </Section>
           <Section title="Verantwortlich für den Inhalt">
             <p>Fatih Akmese, Anschrift wie oben.</p>
