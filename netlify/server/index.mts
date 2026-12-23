@@ -156,8 +156,7 @@ stream
 ${stream}
 endstream`
   ];
-  let pdf = "%PDF-1.4
-";
+  let pdf = "%PDF-1.4\n";
   const offsets = [0];
   objects.forEach((obj, index) => { offsets.push(pdf.length); pdf += `${index + 1} 0 obj
 ${obj}
