@@ -92,12 +92,12 @@ async function stripe(
  * and only accepts it if Stripe reports it as succeeded with a Visa/Mastercard card
  * that passed the CVC check.
  */
-async function verifyPaymentIntent(secretKey: string, paymentIntentId: string) {
+async function verifyPaymentIntent(secretKey: string, paymentIntentId: string, expectedOrderNumber?: string) {
   const pi = await stripe(secretKey, "GET", `/payment_intents/${encodeURIComponent(paymentIntentId)}`, {
     "expand[]": "latest_charge",
   });
 
-  if (pi.status === "requires_action" && pi.next_action) {
+  // Bind verification to the order created by this checkout; never accept an unrelated PaymentIntent.\n  if (expectedOrderNumber && pi.metadata?.order_number !== expectedOrderNumber) {\n    return { state: "rejected" as const, reason: "order_mismatch" };\n  }\n\n  if (pi.status === "requires_action" && pi.next_action) {
     return { state: "requires_action" as const, clientSecret: pi.client_secret as string, paymentIntentId: pi.id };
   }
   if (pi.status !== "succeeded") {
@@ -246,7 +246,7 @@ async function handleCharge(req: Request, context: Context) {
 
   // The charged amount must be a positive whole-cent value that matches the cart items
   // (optionally plus the regular 4,95 € shipping fee).
-  const itemsCents = Math.round(items.reduce((s, i) => s + (Number(i?.totalPrice) || 0), 0) * 100);
+  if (items.length < 1 || items.length > 30 || items.some((i) => !Number.isFinite(Number(i?.totalPrice)) || Number(i.totalPrice) <= 0 || !Number.isInteger(Number(i?.quantity)) || Number(i.quantity) < 1 || Number(i.quantity) > 999)) {\n    return rejected("invalid_items", 400);\n  }\n  const itemsCents = Math.round(items.reduce((s, i) => s + Number(i.totalPrice), 0) * 100);
   const validTotals = [itemsCents, itemsCents + 495];
   if (!Number.isInteger(amount) || amount < 50 || amount > MAX_AMOUNT_CENTS || !validTotals.includes(amount)) {
     return rejected("invalid_amount", 400);
@@ -313,7 +313,7 @@ async function handleVerify(req: Request, context: Context) {
   if (!/^pi_[A-Za-z0-9]+$/.test(paymentIntentId)) return rejected("invalid_request", 400);
 
   try {
-    const result = await verifyPaymentIntent(keys.secretKey, paymentIntentId);
+    const orderNumber = typeof body?.orderNumber === "string" ? body.orderNumber : "";\n    if (!/^SW-DE-\\d{6}$/.test(orderNumber)) return rejected("invalid_request", 400);\n    const result = await verifyPaymentIntent(keys.secretKey, paymentIntentId, orderNumber);
     // After 3D Secure the payment must be final; anything still pending is not paid.
     if (result.state === "requires_action") return rejected("authentication_failed");
     const emailSent = result.state === 'succeeded' ? await sendOrderReceipt(keys.secretKey, paymentIntentId).catch((error) => { console.error('Order receipt email error', error); return false; }) : false;
