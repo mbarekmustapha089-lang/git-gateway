@@ -342,7 +342,7 @@ async function handleVerify(req: Request, context: Context) {
 
   try {
     const orderNumber = typeof body?.orderNumber === "string" ? body.orderNumber : "";
-    if (!/^SW-DE-\\d{6}$/.test(orderNumber)) return rejected("invalid_request", 400);
+    if (!/^SW-DE-\d{6}$/.test(orderNumber)) return rejected("invalid_request", 400);
     const result = await verifyPaymentIntent(keys.secretKey, paymentIntentId, orderNumber);
     // After 3D Secure the payment must be final; anything still pending is not paid.
     if (result.state === "requires_action") return rejected("authentication_failed");
