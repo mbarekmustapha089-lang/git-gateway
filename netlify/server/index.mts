@@ -29,7 +29,7 @@ function getKeys(context: Context) {
   const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY || "";
   if (!secretKey || !publishableKey) return null;
 
-  const secretIsTest = secretKey.startsWith("sk_test_");
+  const secretIsTest = secretKey.startsWith("sk_test_") || secretKey.startsWith("rk_test_");
   const secretIsLive = secretKey.startsWith("sk_live_") || secretKey.startsWith("rk_live_");
   const publishableIsTest = publishableKey.startsWith("pk_test_");
   const publishableIsLive = publishableKey.startsWith("pk_live_");
