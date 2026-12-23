@@ -25,9 +25,17 @@ import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { WishlistModal } from './components/WishlistModal';
 import { WhatsAppButton } from './components/WhatsAppButton';
+import { LegalPage } from './components/LegalPage';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('de');
+  const legalRoutes = {
+    '/impressum': 'impressum',
+    '/datenschutz': 'datenschutz',
+    '/agb': 'agb',
+    '/widerruf': 'widerruf'
+  } as const;
+  const currentLegalPage = legalRoutes[window.location.pathname as keyof typeof legalRoutes];
   const theme: AppTheme = 'bright';
 
   const [products, setProducts] = useState<Product[]>(() => {
